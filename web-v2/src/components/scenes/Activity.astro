@@ -1,0 +1,239 @@
+---
+/**
+ * S04 Activity & rest scene. Motion: scripts/sections/activity.ts.
+ * Photos: the 5 C-02 frames from V1, read from ../design (not copied, not retouched — D-073).
+ */
+import Img from '../Img.astro';
+import { activity as d } from '../../content/copy';
+import s0740 from '../../../../design/assets/v1/home/S3p-0740-moving-walk.png';
+import s0900 from '../../../../design/assets/v1/home/S3p-0900-resting-focus.png';
+import s1030 from '../../../../design/assets/v1/home/S3p-1030-moving-stretch.png';
+import s1230 from '../../../../design/assets/v1/home/S3p-1230-resting-lunch.png';
+import s1530 from '../../../../design/assets/v1/home/S3p-1530-moving-stairs.png';
+
+const srcs = { s0740, s0900, s1030, s1230, s1530 } as const;
+const first = d.frames[0];
+---
+
+<section class="scene scene--activity" data-scene="activity" aria-labelledby="activity-title" data-active="0">
+  <div class="scene__front">
+    <div class="act__head" data-a-head data-a>
+      <h2 id="activity-title" class="act__title" aria-label={d.heading.join(' ')}>
+        <span class="act__caps" aria-hidden="true">{d.heading[0]}</span>
+        <span aria-hidden="true">{d.heading[1]}</span>
+      </h2>
+      <p class="act__body">{d.body}</p>
+    </div>
+
+    <div class="act__strip">
+      <div class="act__frame" data-a-frame data-a aria-hidden="true"></div>
+      <ol class="act__items">
+        {
+          d.frames.map((f) => (
+            <li class="act__item" data-a-item data-a data-time={f.time} data-state={f.state} data-detail={f.detail}>
+              <Img src={srcs[f.key as keyof typeof srcs]} alt={f.alt} sizes="(max-width: 719px) 78vw, 34vh" widths={[480, 768, 1060]} />
+              <span class="sr-only">
+                {f.time}, {f.state}, {f.detail} (simulated).
+              </span>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+
+    <div class="act__now" data-a-now data-a aria-hidden="true">
+      <p class="act__time" data-a-time>{first.time}</p>
+      <p class="act__status">
+        <i class="act__key" data-a-key data-state={first.state.toLowerCase()}></i>
+        <span data-a-state>{first.state}</span>
+        <span class="act__sep">·</span>
+        <span data-a-detail>{first.detail}</span>
+      </p>
+      <p class="t-mono act__sim">{d.simulated}</p>
+    </div>
+
+    <ol class="act__list t-mono" data-a-list data-a aria-hidden="true">
+      {d.frames.map((f, i) => <li data-a-tick class:list={[i === 0 && 'is-active']}>{f.time}</li>)}
+    </ol>
+    <div class="act__dots" data-a-dots data-a aria-hidden="true">
+      {d.frames.map((_, i) => <span data-a-dot class:list={[i === 0 && 'is-active']}></span>)}
+    </div>
+  </div>
+</section>
+
+<style>
+  .scene--activity {
+    color: var(--paper);
+    --stone: var(--stone-on-night);
+    --a: calc(62vh * 0.8); /* active photo width (4:5, 62vh tall) */
+  }
+  .act__head {
+    position: absolute;
+    left: var(--margin);
+    top: calc(var(--header-h) + 28px);
+    width: min(30rem, 32vw);
+    display: grid;
+    gap: 14px;
+  }
+  .act__title {
+    font-size: var(--fs-h3);
+    font-weight: var(--w-light);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    display: flex;
+    gap: 0.35em;
+    align-items: baseline;
+  }
+  .act__caps {
+    font-family: var(--font-mono);
+    font-size: 0.6em;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--stone);
+  }
+  .act__body {
+    font-size: var(--fs-small);
+    color: var(--stone);
+  }
+  .act__strip {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: var(--a);
+    aspect-ratio: 4 / 5;
+    translate: -50% -50%;
+  }
+  .act__frame {
+    position: absolute;
+    inset: -12px;
+    border: 1px dashed rgb(247 245 240 / 0.4);
+  }
+  .act__items {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .act__item {
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% 50%;
+    overflow: hidden;
+    --dark: 0;
+  }
+  .act__item :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .act__item::after {
+    /* 15:30 darkens toward Dusk in the 04 → 05 connection */
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--night);
+    opacity: calc(var(--dark) * 0.7);
+  }
+  .act__now {
+    position: absolute;
+    left: var(--margin);
+    bottom: clamp(28px, 7vh, 64px);
+    display: grid;
+    gap: 8px;
+  }
+  .act__time {
+    font-size: var(--fs-number);
+    font-weight: var(--w-light);
+    letter-spacing: -0.03em;
+    line-height: 0.9;
+    font-variant-numeric: tabular-nums;
+  }
+  .act__status {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-size: var(--fs-body);
+  }
+  .act__sep {
+    color: var(--stone);
+  }
+  .act__key {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: 1px solid var(--paper);
+  }
+  .act__key[data-state='moving'] {
+    background: var(--paper);
+  }
+  .act__sim {
+    color: var(--stone);
+  }
+  .act__list {
+    position: absolute;
+    right: calc(var(--margin) + 24px);
+    bottom: clamp(28px, 7vh, 64px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 6px;
+    text-align: right;
+  }
+  .act__list li {
+    color: var(--stone);
+    transition: color 0.3s ease;
+  }
+  .act__list li:global(.is-active) {
+    color: var(--paper);
+  }
+  .act__dots {
+    display: none;
+  }
+  @media (max-width: 719px) {
+    .scene--activity {
+      --a: 78vw;
+    }
+    .act__head {
+      width: auto;
+      right: var(--margin);
+      top: calc(var(--header-h) + 12px);
+      gap: 8px;
+    }
+    .act__body {
+      font-size: 0.8125rem;
+    }
+    .act__strip {
+      top: calc(50% + 34px);
+    }
+    .act__list {
+      display: none;
+    }
+    .act__now {
+      bottom: 20px;
+      gap: 4px;
+    }
+    .act__time {
+      font-size: 3rem;
+    }
+    .act__status {
+      font-size: 0.9375rem;
+    }
+    .act__dots {
+      position: absolute;
+      right: var(--margin);
+      bottom: 28px;
+      display: flex;
+      gap: 8px;
+    }
+    .act__dots span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--line-on-night);
+      transition: background-color 0.3s ease;
+    }
+    .act__dots span:global(.is-active) {
+      background: var(--paper);
+    }
+  }
+</style>

@@ -109,7 +109,8 @@ export async function createRingStage(canvas: HTMLCanvasElement): Promise<RingSt
   let lastAlpha = -1;
   const apply = (p: Pose, extra: { breathe?: number } = {}) => {
     // width: fraction of viewport width, but never taller than 82% of the viewport
-    const w = Math.min(p.w * W, H * 0.82) * (1 + (extra.breathe ?? 0));
+    const raw = p.w * W;
+    const w = (Math.min(raw, H * 0.82) * (1 - p.uncap) + raw * p.uncap) * (1 + (extra.breathe ?? 0));
     pivot.position.set(p.x * W, p.y * H, 0);
     pivot.scale.setScalar(w / ringSize);
     pivot.rotation.set(p.rx, p.ry, p.rz, 'YXZ');

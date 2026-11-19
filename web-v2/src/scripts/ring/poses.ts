@@ -7,6 +7,7 @@
  * spin: turn about the ring's own axis (radians); brings the engraved logo (outer band, opposite
  *       the sensor window) toward or away from the viewer.
  * light: 0 = Day studio (Paper), 1 = Night rim light (S03).
+ * uncap: 0 = width capped at 82% of the viewport height, 1 = no cap (S05 zoom into the ring).
  * alpha: canvas opacity (the ring is the only object, so fading the canvas fades the ring).
  */
 export interface Pose {
@@ -18,6 +19,7 @@ export interface Pose {
   rz: number;
   spin: number;
   light: number;
+  uncap: number;
   alpha: number;
 }
 
@@ -64,4 +66,4 @@ export function along(u: number, frames: Array<[number, Pose]>): Pose {
   return frames[frames.length - 1][1];
 }
 
-export const pose = (p: Partial<Pose>): Pose => ({ x: 0, y: 0, w: 0.34, rx: 0, ry: 0, rz: 0, spin: 0, light: 0, alpha: 1, ...p });
+export const pose = (p: Partial<Pose>): Pose => ({ x: 0, y: 0, w: 0.34, rx: 0, ry: 0, rz: 0, spin: 0, light: 0, uncap: 0, alpha: 1, ...p });
