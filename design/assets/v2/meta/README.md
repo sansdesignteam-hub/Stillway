@@ -1,22 +1,39 @@
-# Aset meta website V2 — favicon dan og:image (QA G-06)
+# Aset meta website V2 — favicon, ikon perangkat, dan og:image
 
-Status: **usulan, menunggu tinjauan pengguna.** Dibuat 23 November 2026 oleh Visual Director atas tugas PM (dasar D-122, QA G-06). `web-v2/` tidak diubah; Developer yang memasang.
+Favicon dan ikon: **usulan F-07 (D-188), menunggu tinjauan PM**, dibuat 27 November 2026 oleh Visual Director. Menggantikan favicon huruf "S" (D-126). `og-image.jpg` tidak diubah. `web-v2/` tidak diubah; Developer yang memasang.
 
 ## File
 
-| File | Ukuran piksel | Ukuran file | Pakai |
+| File | Piksel | Latar | Pakai |
 |---|---|---|---|
-| `favicon.svg` | viewBox 32×32 | 1 KB | `<link rel="icon" type="image/svg+xml" href="/favicon.svg">` |
-| `favicon-32.png` | 32×32 (RGBA) | 1,8 KB | `<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">` (cadangan browser tanpa SVG) |
-| `apple-touch-icon.png` | 180×180 (RGB, tanpa transparansi) | 7 KB | `<link rel="apple-touch-icon" href="/apple-touch-icon.png">` |
-| `og-image.jpg` | 1200×630 | 150 KB | `og:image`, `twitter:image` (`twitter:card` = `summary_large_image`) |
+| `favicon.svg` | vektor, persegi | transparan, Ink/Paper ikut tema | tab peramban |
+| `favicon-32.png` | 32×32 | tile Paper sudut membulat | cadangan tanpa SVG |
+| `favicon-16.png` | 16×16 | tile Paper sudut membulat | cadangan 16 px |
+| `apple-touch-icon.png` | 180×180 | Paper solid, tanpa alfa | layar utama iOS |
+| `icon-192.png`, `icon-512.png` | 192, 512 | Paper solid, tanpa alfa | web manifest (aman juga untuk `maskable`) |
+| `og-image.jpg` | 1200×630 | — | `og:image`, `twitter:image` |
+| `preview-f07.png` | lembar bukti | — | tidak dipasang di web |
 
-## Favicon
+```html
+<link rel="icon" href="/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+```
 
-- Huruf "S" dari logo teks Stillway, **Geist Medium (wght 500)**. Logo = teks tanpa ring mark (D-083, Moodboard §4).
-- Ink #231F20 di atas Paper #F9F5EF (Moodboard §2.1). Tile Paper dengan radius 7/32 agar tetap terbaca di tab gelap.
-- SVG memakai outline glyph asli (path), jadi tidak bergantung pada font. Tinggi huruf 22/32; di 16 px tebal garis ±1 px dan masih terbaca.
-- Apple touch icon dibuat penuh tanpa sudut membulat (iOS membulatkan sendiri), huruf setinggi 104/180.
+`icon-192.png` dan `icon-512.png` dipakai lewat web manifest (`icons`). Peramban memilih sendiri di antara PNG dan SVG; cek hasilnya saat pemasangan.
+
+## Keputusan desain
+
+- **Simbol:** path diambil dari `../logo/stillway-lockup-03a-dark.svg` (versi light bentuknya sama), tanpa wordmark.
+- **Warna:** Variable Figma (D-168): Ink = Neutral/900 `#231F20`, Paper = Neutral/50 `#F7F5F0`, sama dengan token `Logo/logo-primary` Light/Dark. SVG lockup masih berisi `#222320` / `#FAF9F5`.
+- **favicon.svg transparan + `prefers-color-scheme`:** simbol bisa memakai 95% lebar kanvas, sehingga takik mendapat piksel lebih banyak daripada bila ada tile. Batasan: mengikuti tema sistem, bukan warna tema kustom peramban; dukungan favicon SVG/media query tidak sama di semua peramban, karena itu PNG cadangan memakai tile.
+- **PNG kecil dan ikon perangkat:** latar Paper, simbol Ink, terbaca di tab terang maupun gelap.
+- **Penyederhanaan optis (hanya PNG kecil; elips tidak diubah):**
+  - 32 px: takik dilebarkan +0,6 unit dan diperdalam 1 unit.
+  - 16 px: takik miring diganti dua celah tegak 1×3 px pada grid piksel, berjarak 2 px.
+  - `favicon.svg` memakai bentuk asli. Bila dirender 16 px di layar 1×, dua takik samar; di layar retina (32 px perangkat) terbaca.
+- **Ukuran di ikon perangkat:** lebar simbol 66% kanvas, di dalam zona aman maskable (lingkaran radius 40%).
 
 ## og:image
 
@@ -29,10 +46,14 @@ Status: **usulan, menunggu tinjauan pengguna.** Dibuat 23 November 2026 oleh Vis
 
 ## Membuat ulang
 
-Script: `design/v2/scripts/meta-og.py` dan `design/v2/scripts/meta-favicon.py` (Python + Pillow, numpy, fontTools).
-Font: instance wght 500 dari `geist-latin-wght-normal.*.woff2` (paket npm `geist`), dibuat dengan `fontTools.varLib.instancer`.
+Favicon dan ikon: `design/v2/scripts/meta-favicon.mjs` (Node dengan paket `sharp` dan `puppeteer-core`, serta Google Chrome), dijalankan dari root repo. Butuh `design/assets/v2/logo/`.
+
+```sh
+NODE_PATH=<folder node_modules> node design/v2/scripts/meta-favicon.mjs
+```
+
+og:image: `design/v2/scripts/meta-og.py` (Python + Pillow, numpy; font Geist instance wght 500).
 
 ```sh
 python meta-og.py <s01-polished-landed-p1.png> Geist-Medium.ttf og-image.jpg 0.42 120 150
-python meta-favicon.py Geist-Medium.ttf <folder-output>
 ```
