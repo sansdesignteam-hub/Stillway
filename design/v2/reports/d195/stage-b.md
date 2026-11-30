@@ -105,3 +105,26 @@ Stage A's local runs were 98 / 100. These were not run on the Vercel preview. `n
 ## Tools
 
 `tools/stageb.mjs <url> <outDir>` (screenshots and the numbers above, four sizes; raw values in `stage-b/numbers-before.json` and `-after.json`), `tools/sheet.mjs` (before/after sheets), `tools/strip.mjs <url> <outDir> <label> [lamp]` (10 → 11 strips).
+
+## Release merge with D-197 and D-199
+
+`Developer` (`afd8058`) is merged into this branch. The one conflict, `Close.astro`, was two blocks of CSS added at the same place; both are kept. Against `Developer`, the file differs only by B4's footer gaps, so D-199's content, links and styles are as PM 1 made them.
+
+**The M-19 footer table above no longer holds.** It was measured on the shorter footer. D-199's social links and 44 px tap targets make the phone footer taller than the screen at three of the four sizes, so at the last scroll stop the statement has scrolled up past the navbar. Nothing overlaps: the navbar ground covers what passes under it, and the statement is seen on the way down.
+
+| Merged build, last scroll stop | 390×746 | 390×833 | 375×667 | 412×915 |
+|---|---|---|---|---|
+| Footer height (px) | 905 | 936 | 853 | 953 |
+| Statement top (navbar ends at 60; whole below it from about 76) | **−59** | **−3** | **−86** | 62 |
+| "©STILLWAY x SANS BROTHERS" line top | 54 | 121 | 18 | 190 |
+
+On 375×667 the "Sans Brothers" credit link (top 47) also rests partly under the navbar; a short scroll up reaches it, but keyboard focus on it would be hidden there. Fitting the statement would take about 135 px out of the 746 footer and 162 px out of the 667 one, which gap changes alone cannot give: it needs a decision on the D-199 layout (for example the five social links in one or two tighter rows, or menu and social side by side).
+
+Screens, footer mid and end at 390×746, 375×667, 412×915: `stage-b/footer-merged.jpg`.
+
+Checks on the merged build:
+
+- Functional checks: 33 of 33.
+- Shader programs: 34 linked; 0 linked and 0 first drawn during the scroll (390×746 and 1440×900).
+- D-197 inside the scroll wrapper, 390×746 and 1440×900: photo and scrim opacity are equal at every sample from hero u 2 to 2.8, S02 is flat Paper (245.1) top and bottom, no page errors.
+- Lighthouse, local, median of 3: mobile **98** (98 / 98 / 98; LCP 2.42 s, TBT 9 ms, CLS 0.004), desktop **100** (100 / 100 / 100). A first set taken while the Mac was loaded (load 6–7) gave 98 / 88 / 76 and 100 / 69 / 100 and was discarded.
