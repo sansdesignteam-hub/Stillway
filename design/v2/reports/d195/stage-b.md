@@ -19,14 +19,9 @@ When it shows:
 | S11 states 1–2 (pinned) | none |
 | S11 from the point the ring and closing line reach the navbar, FAQ, footer | Night |
 
-Footer: at the last scroll stop the statement used to rest partly or wholly behind the navbar. The footer gaps now follow the screen height.
+Footer: the footer layout is PM 1's D-202; stage B's own footer gaps (B4) were removed in the release merge (see the last section).
 
-| Statement top at the last stop (navbar ends at y 60) | 390×746 | 390×833 | 375×667 | 412×915 |
-|---|---|---|---|---|
-| before | 58 | 145 | −38 | 222 |
-| after | 101 | 157 | 74 | 222 |
-
-Screens (before row above, after row below): `stage-b/navbar-390x746.jpg`, `-390x833`, `-375x667`, `-412x915`.
+Screens (before row above, after row below): `stage-b/navbar-390x746.jpg`, `-390x833`, `-375x667`, `-412x915` (their footer frames show the footer before D-199 and D-202).
 
 ## M-20: S07 (`32e5d20`)
 
@@ -106,25 +101,27 @@ Stage A's local runs were 98 / 100. These were not run on the Vercel preview. `n
 
 `tools/stageb.mjs <url> <outDir>` (screenshots and the numbers above, four sizes; raw values in `stage-b/numbers-before.json` and `-after.json`), `tools/sheet.mjs` (before/after sheets), `tools/strip.mjs <url> <outDir> <label> [lamp]` (10 → 11 strips).
 
-## Release merge with D-197 and D-199
+## Release merge with D-197, D-199, D-201 and D-202
 
-`Developer` (`afd8058`) is merged into this branch. The one conflict, `Close.astro`, was two blocks of CSS added at the same place; both are kept. Against `Developer`, the file differs only by B4's footer gaps, so D-199's content, links and styles are as PM 1 made them.
+`Developer` (`4d66d7c`) is merged into this branch. `Close.astro` conflicted again; **D-202 wins and B4 is removed**: D-202 alone keeps the closing statement below the navbar, so `Close.astro` is now identical to `Developer`.
 
-**The M-19 footer table above no longer holds.** It was measured on the shorter footer. D-199's social links and 44 px tap targets make the phone footer taller than the screen at three of the four sizes, so at the last scroll stop the statement has scrolled up past the navbar. Nothing overlaps: the navbar ground covers what passes under it, and the statement is seen on the way down.
+Last scroll stop, merged build, inside `.scroller`. The navbar pills end at y 64; the navbar ground ends at y 76.
 
-| Merged build, last scroll stop | 390×746 | 390×833 | 375×667 | 412×915 |
-|---|---|---|---|---|
-| Footer height (px) | 905 | 936 | 853 | 953 |
-| Statement top (navbar ends at 60; whole below it from about 76) | **−59** | **−3** | **−86** | 62 |
-| "©STILLWAY x SANS BROTHERS" line top | 54 | 121 | 18 | 190 |
+| | 390×746 | 390×833 | 375×667 | 412×915 | 375×812 |
+|---|---|---|---|---|---|
+| Footer height (px) | 671 | 807 | 688 | 812 | 824 |
+| Closing statement top (y) | **175** | **126** | **79** | **203** | **88** |
+| "Sans Brothers" credit link top (y) | 304 | 267 | 208 | 344 | 229 |
 
-On 375×667 the "Sans Brothers" credit link (top 47) also rests partly under the navbar; a short scroll up reaches it, but keyboard focus on it would be hidden there. Fitting the statement would take about 135 px out of the 746 footer and 162 px out of the 667 one, which gap changes alone cannot give: it needs a decision on the D-199 layout (for example the five social links in one or two tighter rows, or menu and social side by side).
+The statement tops equal PM 1's figures without the wrapper. The statement and the credit are below the navbar at all five sizes, and the FAQ button above the footer is out of sight.
 
-Screens, footer mid and end at 390×746, 375×667, 412×915: `stage-b/footer-merged.jpg`.
+Screens: `stage-b/<size>-footer-mid.jpg` and `-footer-end.jpg`.
 
-Checks on the merged build:
+Checks:
 
+- Navbar: the M-19 ground is on (Night, opacity 1, 76 px) at the footer; the compact CTA has D-201's `aria-label` "Find your size". S10 Lamp / Sand grounds and reduced motion as before, no page errors.
+- Desktop footer against `Developer` (`tools/desk.mjs`), 1024×768, 1280×800, 1440×900, 1920×1080: all 23 footer boxes identical; screenshots identical at three sizes, and at 1440×900 12 pixels differ by at most 15 of 255.
 - Functional checks: 33 of 33.
 - Shader programs: 34 linked; 0 linked and 0 first drawn during the scroll (390×746 and 1440×900).
-- D-197 inside the scroll wrapper, 390×746 and 1440×900: photo and scrim opacity are equal at every sample from hero u 2 to 2.8, S02 is flat Paper (245.1) top and bottom, no page errors.
-- Lighthouse, local, median of 3: mobile **98** (98 / 98 / 98; LCP 2.42 s, TBT 9 ms, CLS 0.004), desktop **100** (100 / 100 / 100). A first set taken while the Mac was loaded (load 6–7) gave 98 / 88 / 76 and 100 / 69 / 100 and was discarded.
+- Lighthouse, local, median of 3: mobile **97** (85 / 97 / 98; LCP 2.40 s, TBT 100 ms, CLS 0.004, accessibility 100), desktop **100** (100 / 100 / 100). The Mac was still loaded (load about 3.4 to 4.7); the 85 run had 527 ms blocking time.
+- D-197 was checked on the previous merge and its files have not changed since.
