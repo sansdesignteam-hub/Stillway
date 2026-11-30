@@ -75,6 +75,7 @@ export const hero: SectionMotion = {
     el = {
       photo: q('[data-h-photo]'),
       img: q('[data-h-img]'),
+      scrim: q('[data-h-scrim]'),
       word: q('[data-h-word]'),
       statement: q('[data-h-statement]'),
       foot: q('[data-h-foot]'),
@@ -121,7 +122,11 @@ export const hero: SectionMotion = {
 
     // 1 → 2: the photo zooms out behind the ring (D-177: from a little zoomed in down to cover, around
     // the pedestal, so no edge ever shows); 2 → 3: it fades to Paper
-    put(el.photo, { o: 1 - seg(u, 2.05, 2.8), s: photoZoom(u, ctx) }, ctx);
+    const photoO = 1 - seg(u, 2.05, 2.8);
+    put(el.photo, { o: photoO, s: photoZoom(u, ctx) }, ctx);
+    // D-197: the scrim leaves with the photo, same window and ease. Left on, it greyed Paper (dark band
+    // at the bottom) through all of S02 and then cut off when story.ts hid the hero scene
+    put(el.scrim, { o: photoO }, ctx);
   },
   theme: (u) => (u < 2.45 ? 'photo' : null),
   ring(u, ctx: Ctx) {
