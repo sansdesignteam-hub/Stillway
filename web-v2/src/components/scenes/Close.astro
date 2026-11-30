@@ -67,12 +67,24 @@ import { close as d, finishes as f } from '../../content/copy';
         <div class="cl__cols">
           <div class="cl__col">
             <p class="cl__sig">{d.signature}</p>
-            <p>{d.credit}</p>
+            <p>
+              {d.credit.before}<a class="cl__studio" href={d.credit.href} target="_blank" rel="noopener" aria-label={`${d.credit.name} website (opens in a new tab)`}>{d.credit.name}</a>{d.credit.after}
+            </p>
             <p class="cl__disc">{d.disclaimer}</p>
           </div>
           <div class="cl__col">
             <p class="cl__dim">{d.contactLabel}</p>
-            <p><a href={`mailto:${d.email}`}>E. {d.email}</a></p>
+            <p><a class="cl__mail" href={`mailto:${d.email}`}>{d.email}</a></p>
+            <p class="cl__dim cl__follow" id="cl-follow">{d.socialLabel}</p>
+            <ul class="cl__social" aria-labelledby="cl-follow">
+              {
+                d.social.map((s) => (
+                  <li>
+                    <a href={s.href} target="_blank" rel="noopener" aria-label={`${s.label}: Sans Brothers (opens in a new tab)`}>{s.label}</a>
+                  </li>
+                ))
+              }
+            </ul>
           </div>
           <nav class="cl__col cl__menu" aria-label="Footer">
             {d.menu.map((m) => <a href={m.href}>{m.label}</a>)}
@@ -359,6 +371,24 @@ import { close as d, finishes as f } from '../../content/copy';
   .cl__block--foot a:hover {
     text-decoration: underline;
   }
+  /* D-199: email one weight step up (Regular → Medium). The social links sit under it as one row of
+     text links; the extra line above their label puts it and the row on the 4th and 5th lines of the
+     menu on the right */
+  .cl__mail {
+    font-weight: var(--w-label);
+  }
+  .cl__follow {
+    margin-top: var(--t-para-sm-lh);
+  }
+  .cl__social {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-5);
+    row-gap: var(--space-2);
+  }
   .cl__menu {
     justify-items: start;
   }
@@ -448,6 +478,46 @@ import { close as d, finishes as f } from '../../content/copy';
     .cl__cols > :nth-child(2),
     .cl__cols > :nth-child(3) {
       grid-column: 1 / -1;
+    }
+  }
+  /* D-199: touch — the contact, social and studio links are at least 44 px to tap */
+  @media (max-width: 719px), (pointer: coarse) {
+    .cl__mail,
+    .cl__social a {
+      display: inline-flex;
+      align-items: center;
+      min-width: 44px;
+      min-height: 44px;
+    }
+    /* the studio name stays in its sentence: only its hit area grows */
+    .cl__studio {
+      position: relative;
+    }
+    .cl__studio::after {
+      content: '';
+      position: absolute;
+      inset: -13px 0;
+    }
+    /* the line under it must not cover the lower half of that hit area */
+    .cl__studio {
+      z-index: 1;
+    }
+    .cl__follow {
+      margin-top: var(--space-3);
+    }
+  }
+  /* where the five do not fit on one line: three links, then two — never one left alone */
+  @media (max-width: 1279px) {
+    .cl__social {
+      display: grid;
+      grid-template-columns: repeat(3, max-content);
+      column-gap: var(--space-4);
+    }
+  }
+  @media (max-width: 719px) {
+    .cl__social {
+      column-gap: var(--space-7);
+      row-gap: 0;
     }
   }
 </style>
