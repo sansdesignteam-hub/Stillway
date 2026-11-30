@@ -187,6 +187,7 @@ export async function createRingStage(canvas: HTMLCanvasElement): Promise<RingSt
       }
     }
     closeExr();
+    performance.mark('stillway:envs-done');
     await idleTurn();
     loadTable();
   };
@@ -339,6 +340,19 @@ export async function createRingStage(canvas: HTMLCanvasElement): Promise<RingSt
       }`,
   );
   if (pcssChunk === THREE.ShaderChunk.shadowmap_pars_fragment) console.warn('PCSS: shadow chunk not patched');
+  /* D-195 M-21: one set of programs for the whole story. Until now a light at intensity 0 was taken out
+     of the scene (QA27 G-19), so every combination of lit lights was its own shader for every material:
+     121 programs, and 33–45 of them were drawn for the first time while the visitor scrolled (5 in S02,
+     18–25 in S03) — each a compile hitch on a phone GPU. Now every light stays in the scene, so the
+     light counts never change (33 programs), and the shader itself skips a light whose colour is zero:
+     the same pixels (a zero light added nothing), and no more work per pixel than with the light gone. */
+  const LIT = 'RE_Direct( directLight,';
+  if (!(THREE.ShaderChunk as any).__skipDark) {
+    (THREE.ShaderChunk as any).__skipDark = true;
+    const before = THREE.ShaderChunk.lights_fragment_begin;
+    THREE.ShaderChunk.lights_fragment_begin = before.split(LIT).join(`if ( directLight.color != vec3( 0.0 ) ) ${LIT}`);
+    if (THREE.ShaderChunk.lights_fragment_begin === before) console.warn('lights: chunk not patched');
+  }
   /** a ShadowMaterial catcher for the ring's shadow on the plate: `ped` = on the pedestal proxy
    *  (masked by the key's n·l), else on the desk (masked by the pedestal's own shadow) */
   const catcher = (ped: boolean) => {
@@ -1030,6 +1044,7 @@ export async function createRingStage(canvas: HTMLCanvasElement): Promise<RingSt
           table = tbl;
           tableRoot.add(tbl);
           document.documentElement.classList.add('table-ready');
+          performance.mark('stillway:table-done');
           lastTableKey = '';
           lateAsset();
         };
@@ -1138,9 +1153,10 @@ export async function createRingStage(canvas: HTMLCanvasElement): Promise<RingSt
      new variant compiled in the middle of a scroll is a dropped frame (measured: S01 → S02, the S06
      table), so `prewarm` walks the story's poses once after load, in idle time, and compiles every
      variant before it is needed. */
+  /* D-195 M-21: superseded — the lights stay in the scene and the shader skips the dark ones (see the
+     lights_fragment_begin patch above); the prewarm below now also draws each program once. */
   const lit = (l: THREE.Light, i: number) => {
     l.intensity = i;
-    l.visible = i > 0;
   };
   let quiet = false; // prewarm: scene state only, no DOM writes
   let lastPose: Pose | null = null;
@@ -1396,8 +1412,7 @@ export async function createRingStage(canvas: HTMLCanvasElement): Promise<RingSt
     const red = off > 0.5;
     const fl = Math.max(0, p.flare) * (red ? (off - 0.5) * 2 : 1 - off * 2);
     flare.visible = fl > 0.005;
-    bounce.intensity = 0;
-    bounce.visible = flare.visible;
+    bounce.intensity = 0; // D-195: stays in the scene, dark (the shader skips it)
     if (flare.visible) {
       const col = red ? LED_RED : ledColor(p.ledc);
       const at = red ? anchorPower : anchorMain;
@@ -1462,7 +1477,7 @@ export async function createRingStage(canvas: HTMLCanvasElement): Promise<RingSt
     if (bounce.visible) point++;
     if (hemi.visible) hemiN++;
     if (desk.visible && deskHemi.visible) hemiN++;
-    return [dir, point, hemiN, desk.visible ? 1 : 0, scene.environment?.uuid ?? '', (band as any)?.clearcoat > 0 ? 1 : 0, ledMain?.toneMapped ? 0 : 1, ledPower?.toneMapped ? 0 : 1, finger.visible ? 1 : 0, flare.visible ? 1 : 0, table && tableRoot.visible ? 1 : 0].join('|');
+    return [dir, point, hemiN, desk.visible ? 1 : 0, scene.environment?.uuid ?? '', (band as any)?.clearcoat > 0 ? 1 : 0, ledMain?.toneMapped ? 0 : 1, ledPower?.toneMapped ? 0 : 1, finger.visible ? 1 : 0, flare.visible ? 1 : 0, table && tableRoot.visible ? 1 : 0, tableRoot.visible && contactTight.visible ? 1 : 0].join('|');
   };
   /** everything three.js draws in a scene (hidden objects too: they show in some other pose) */
   const drawables = (root: THREE.Object3D) => {
@@ -1483,14 +1498,39 @@ export async function createRingStage(canvas: HTMLCanvasElement): Promise<RingSt
   const warmed = new Set<string>();
   let warmQueue: Pose[] = [];
   let warmBusy = false;
-  /** the variant being compiled: its pose and the objects still to do */
-  let warmJob: { p: Pose; todo: Array<[THREE.Object3D, boolean]> } | null = null;
+  /** the variant being prepared: its pose, the objects still to compile, then its programs still to be
+   *  used for the first time */
+  let warmJob: { p: Pose; todo: Array<[THREE.Object3D, boolean]>; firsts: any[] } | null = null;
+  /** D-195 M-21: programs that have been drawn once. `renderer.compile` only translates and links a
+   *  program; the GPU builds its pipeline at the first draw, and three.js asks the program its uniforms
+   *  and attributes then — that first draw was happening in the frame the section came in. */
+  const drawn = new WeakSet<object>();
   const WARM_MS = 3; // prewarm work per idle turn; one object is always finished
+  const shown = (o: THREE.Object3D | null) => {
+    for (; o; o = o.parent) if (!o.visible) return false;
+    return true;
+  };
+  const programsOf = (o: any) => [o.material].flat().map((m: any) => m && renderer.properties.get(m).currentProgram).filter(Boolean);
+  /** one draw of the scene as it stands into a single pixel of the canvas: every program of this
+   *  variant gets its first draw (and the GPU its pipeline) for the cost of the vertices only */
+  const firstDraw = () => {
+    const a = lastAlpha;
+    lastAlpha = 1; // `render` leaves an invisible canvas alone
+    renderer.setScissor(0, 0, 1, 1);
+    renderer.setScissorTest(true);
+    try {
+      render();
+    } finally {
+      renderer.setScissorTest(false);
+      lastAlpha = a;
+    }
+  };
   const warmStep = (left: () => number) => {
     warmBusy = false;
     if (!lastPose || (!warmJob && !warmQueue.length)) return;
     const t0 = performance.now();
     const more = () => performance.now() - t0 < WARM_MS && left() > 1;
+    let drew = false;
     quiet = true;
     try {
       if (warmJob) apply(warmJob.p); // the scene was put back after the last turn
@@ -1505,21 +1545,41 @@ export async function createRingStage(canvas: HTMLCanvasElement): Promise<RingSt
             if (warmed.has(key)) continue;
             warmed.add(key);
             scene.updateMatrixWorld();
-            warmJob = { p, todo: drawables(scene).map((o) => [o, false]) };
+            warmJob = { p, todo: drawables(scene).map((o) => [o, false]), firsts: [] };
             if (table && tableRoot.visible) for (const o of drawables(tableScene)) warmJob.todo.push([o, true]);
           } while (!warmJob && more());
           if (!warmJob) break;
         }
         const next = warmJob.todo.pop();
-        if (next) compileOne(next[0], next[1]);
-        if (!warmJob.todo.length) warmJob = null;
+        if (next) {
+          compileOne(next[0], next[1]);
+          // only what this variant draws: a hidden object's program for this state is never used
+          if (shown(next[0])) for (const pr of programsOf(next[0])) if (!drawn.has(pr) && !warmJob.firsts.includes(pr)) warmJob.firsts.push(pr);
+        } else if (warmJob.firsts.length) {
+          // linked on the GPU's own thread where the browser can: wait for it without blocking, then
+          // the program's first use (its uniform and attribute look-ups) one program per turn
+          const pr = warmJob.firsts[warmJob.firsts.length - 1];
+          if (pr.isReady && !pr.isReady()) break;
+          warmJob.firsts.pop();
+          drawn.add(pr);
+          pr.getUniforms();
+          pr.getAttributes();
+          break;
+        } else {
+          firstDraw();
+          drew = true;
+          warmJob = null;
+          break; // the draw is this turn's work
+        }
         if (!more()) break;
       }
       apply(lastPose, lastExtra); // the scene exactly as the last real frame left it
     } finally {
       quiet = false;
     }
+    if (drew) render(); // the canvas shows the real frame again, in the same task
     if (warmQueue.length || warmJob) (warmBusy = true), idle(warmStep);
+    else performance.mark('stillway:warm-done', { detail: warmed.size }); // D-195: measurable from outside
   };
   let warmAll: Pose[] = [];
   const prewarm = (poses: Pose[]) => {
