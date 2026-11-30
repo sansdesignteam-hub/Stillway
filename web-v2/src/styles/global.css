@@ -24,6 +24,41 @@ body {
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
 }
+/* ---------- D-195 M-11: the page scrolls in one wrapper, the document never does ----------
+   A phone hides and shows its address bar / toolbar while the document scrolls, and resizes the
+   viewport with it. Here html and body are fixed to the viewport and have nothing to scroll, so
+   the bars stay as they are (structure of ayocin.com). Only with JS: without it the page is a plain
+   document (Base.astro <noscript>), and pages without the wrapper (404) are untouched. */
+html.js.has-scroller,
+html.js.has-scroller body {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+html.js .scroller {
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  /* the end of the page is the end: no bounce that would pull the fixed layers, no pull-to-refresh
+     in the middle of a scroll back up */
+  overscroll-behavior: none;
+  -webkit-overflow-scrolling: touch;
+  outline: none;
+}
+.scroller__content {
+  position: relative;
+}
+/* the navbar, pinned the same way as the stage (Stage.astro .stage-pin): same place on screen as
+   when it was fixed, and a touch that starts on the bar scrolls the page */
+html.js .ui-pin {
+  position: sticky;
+  top: 0;
+  height: 0;
+  z-index: 50;
+}
+html.js .ui-pin .site-header {
+  position: absolute;
+}
 img,
 svg,
 canvas,

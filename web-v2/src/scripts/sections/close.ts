@@ -10,6 +10,7 @@
  * One unbroken dark canvas: past state 2 the column moves like a page (track measured from the blocks).
  */
 import { view } from '../viewport';
+import { pageTop, scrollToY } from '../scroll';
 import { put, seg, lerp, clamp01, type Ctx } from '../anim';
 import { pose, ANGLE, type Pose } from '../ring/poses';
 import type { SectionMotion } from '../story';
@@ -44,8 +45,7 @@ function scrollToState(uTarget: number) {
   const track = document.getElementById('close');
   if (!track) return;
   const vh = view.h;
-  const top = track.getBoundingClientRect().top + window.scrollY + (Number(track.dataset.tin) + uTarget) * vh;
-  window.scrollTo({ top });
+  scrollToY(pageTop(track) + (Number(track.dataset.tin) + uTarget) * vh, 'auto');
 }
 
 function initFaq(r: HTMLElement) {

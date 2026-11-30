@@ -18,6 +18,7 @@
  * pose of the state; no breathing loop.
  */
 import { view } from './viewport';
+import { scrollY, pageTop } from './scroll';
 import { keepLit, LIGHT } from './glow';
 import { fetchPictures, decodePictures, isStill } from './lazy';
 import { sections, dayparts, type SectionDef } from '../content/sections';
@@ -130,6 +131,19 @@ export function initStory(opts: { reduced: boolean; subscribe: (fn: () => void) 
     }));
   const wipeEl = document.querySelector<HTMLElement>('[data-wipe]')!;
   const nav = document.querySelector<HTMLElement>('[data-nav]');
+  /* D-195 M-17 (4): the browser's own bars take the colour of the section under them. theme-color is
+     what Android Chrome and Safari up to 18 read; Safari 26 reads the page background instead, so the
+     body (never seen: the scroll wrapper covers it) carries the same colour. Written only when the
+     surface changes, a few times per visit. */
+  const themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  let barTone = '';
+  const setBars = (tone: string) => {
+    if (tone === barTone) return;
+    barTone = tone;
+    const hex = '#' + BG[tone].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+    themeMeta?.setAttribute('content', hex);
+    document.body.style.backgroundColor = hex;
+  };
   const clockTime = document.querySelectorAll<HTMLElement>('[data-clock-time]');
   const clockPart = document.querySelectorAll<HTMLElement>('[data-clock-part]');
 
@@ -174,7 +188,7 @@ export function initStory(opts: { reduced: boolean; subscribe: (fn: () => void) 
   const measure = () => {
     vh = view.h;
     ctx.mobile = mq.matches;
-    for (const it of items) it.top = it.track.getBoundingClientRect().top + window.scrollY;
+    for (const it of items) it.top = pageTop(it.track);
   };
 
   let ring: RingStage | null = null;
@@ -227,7 +241,7 @@ export function initStory(opts: { reduced: boolean; subscribe: (fn: () => void) 
 
   let t0 = performance.now();
   const frame = () => {
-    const y = window.scrollY;
+    const y = scrollY();
     // current section = last whose track top is above the scroll position
     let ci = 0;
     for (let i = 0; i < items.length; i++) if (y >= items[i].top - 0.5) ci = i;
@@ -345,6 +359,8 @@ export function initStory(opts: { reduced: boolean; subscribe: (fn: () => void) 
     const theme = (!inConn && cur.m.theme?.(u)) || (dark ? 'dark' : 'light');
     if (nav && nav.dataset.theme !== theme) nav.dataset.theme = theme;
     if (document.documentElement.dataset.surface !== theme) document.documentElement.dataset.surface = theme;
+    // dark sections and the S01 photograph: Night; light ones: their own ground (Paper or Sand)
+    setBars(theme !== 'light' ? 'night' : inConn && prev && !isDark(prev.def.bg) && k < 0.5 ? prev.def.bg : isDark(cur.def.bg) ? 'paper' : cur.def.bg);
 
     /* clock: changes in the last 30% of a connection (Storyboard §3) */
     // QA G-15: in 02 → 03 the clock changes to 23:10 · Last night as the ground starts to go dark
@@ -437,7 +453,7 @@ export function initStory(opts: { reduced: boolean; subscribe: (fn: () => void) 
   measure();
   {
     let ci = 0;
-    for (let i = 0; i < items.length; i++) if (window.scrollY >= items[i].top - 0.5) ci = i;
+    for (let i = 0; i < items.length; i++) if (scrollY() >= items[i].top - 0.5) ci = i;
     for (let i = Math.max(0, ci - 1); i <= Math.min(items.length - 1, ci + 1); i++) raise(items[i]);
   }
   measure();

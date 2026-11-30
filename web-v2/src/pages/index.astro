@@ -25,7 +25,7 @@ const len = (i: number) => {
 };
 ---
 
-<Base>
+<Base scroller>
   <Fragment slot="head">
     <!-- S01 photo: the light version paints first (LCP), the full one replaces it -->
     <link rel="preload" as="image" type="image/avif" href={`${heroBg.desktop.placeholder}.avif`} media="(min-width: 761px)" fetchpriority="high" />
@@ -34,7 +34,12 @@ const len = (i: number) => {
     <link rel="preload" as="image" type="image/avif" imagesrcset={plateSet(heroBg.poster.portrait, 'avif')} imagesizes={heroBg.mobile.portrait.sizes} media={heroBg.mobile.portrait.media} fetchpriority="high" />
     <link rel="preload" as="image" type="image/avif" imagesrcset={plateSet(heroBg.poster.mobile, 'avif')} imagesizes={heroBg.mobile.sizes} media="(max-width: 760px) and (min-aspect-ratio: 3/4)" fetchpriority="high" />
   </Fragment>
-  <Header />
+  {/* D-195 M-11: the page scrolls inside this wrapper, not the document, so the phone's address bar
+      stays in place (scripts/scroll.ts, global.css ".scroller"). The navbar, the progress and the
+      pinned stage live inside it, so a wheel or a touch that starts on them scrolls the page. */}
+  <div class="scroller" data-scroller tabindex="-1">
+  <div class="scroller__content" data-scroll-content>
+  <div class="ui-pin"><Header /></div>
   <Progress />
   <Stage>
     {
@@ -57,6 +62,8 @@ const len = (i: number) => {
     }
   </div>
   <div class="vh-probe" data-vh></div>
+  </div>
+  </div>
 </Base>
 
 <script>
