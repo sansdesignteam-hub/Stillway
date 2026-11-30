@@ -239,6 +239,15 @@ export function initStory(opts: { reduced: boolean; subscribe: (fn: () => void) 
     if (location.hash !== next) history.replaceState(history.state, '', location.pathname + location.search + next);
   };
 
+  /** the ramp a → b uses, in the order `frame` decides it below; null = no ramp (a cross-fade or Dusk's mask) */
+  const rampOf = (a: Item, b: Item): string | null => {
+    if (a.def.bg === 'dusk' && b.def.bg !== 'dusk') return 'warm';
+    if (!reduced && a.def.id === 'why' && b.def.id === 'sleep') return 'rise-cocoa';
+    if (b.def.id === 'close' && !isDark(a.def.bg)) return 'rise';
+    if (a.def.bg === 'night' && !isDark(b.def.bg)) return 'plain';
+    return null;
+  };
+
   let t0 = performance.now();
   const frame = () => {
     const y = scrollY();
@@ -342,11 +351,30 @@ export function initStory(opts: { reduced: boolean; subscribe: (fn: () => void) 
       const p = -20 + 140 * k; // dusk edge moves up
       mask = `linear-gradient(to top, #000 ${(p - 20).toFixed(1)}%, transparent ${(p + 20).toFixed(1)}%)`;
     }
+    /* D-195 M-21: the ramp is three screens tall (gradient, grain, blend) and used to be hidden until the
+       frame its transition began, so it was painted for the first time in that frame — the frame S03,
+       S06, S09 and S11 come in. While no transition runs it now waits just outside the screen, in the
+       tone and at the start position of the next one down the page, already painted. Nothing of it is
+       in view there (below the stage for a rising ramp, above it for a falling one). */
+    let rampY = wipeY; // where the element is; wipeY stays "a transition is running" for the navbar below
+    let rampTone = wipeTone;
+    if (rampY === null) {
+      const next = items[ci + 1];
+      const tone = next ? rampOf(cur, next) : null;
+      if (tone) {
+        rampTone = tone;
+        rampY = tone.startsWith('rise') ? 100 : -300;
+      }
+    }
+    // the Dusk layer and its light canvas take no part in the frame while Dusk is not showing
+    const duskV = duskO > 0 ? '' : 'hidden';
+    if (duskEl.style.visibility !== duskV) duskEl.style.visibility = duskV;
     duskEl.style.opacity = duskO.toFixed(3);
-    const wv = wipeY === null || (wipeTone.startsWith('rise') ? wipeY <= -199.99 : wipeY >= -0.01) ? 'hidden' : 'visible';
+    const wv = rampY === null || (rampTone.startsWith('rise') ? rampY <= -199.99 : rampY >= -0.01) ? 'hidden' : 'visible';
     if (wipeEl.style.visibility !== wv) wipeEl.style.visibility = wv;
-    if (wipeY !== null && wipeEl.dataset.tone !== wipeTone) wipeEl.dataset.tone = wipeTone;
-    if (wipeY !== null) wipeEl.style.transform = `translate3d(0, ${wipeY.toFixed(2)}lvh, 0)`;
+    if (rampY !== null && wipeEl.dataset.tone !== rampTone) wipeEl.dataset.tone = rampTone;
+    const rampT = rampY === null ? '' : `translate3d(0, ${rampY.toFixed(2)}lvh, 0)`;
+    if (rampY !== null && wipeEl.style.transform !== rampT) wipeEl.style.transform = rampT;
     if (duskEl.style.maskImage !== mask) {
       duskEl.style.maskImage = mask;
       duskEl.style.webkitMaskImage = mask;

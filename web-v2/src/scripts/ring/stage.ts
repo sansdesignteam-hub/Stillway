@@ -1432,6 +1432,8 @@ export async function createRingStage(canvas: HTMLCanvasElement): Promise<RingSt
     if (p.alpha !== lastAlpha) {
       lastAlpha = p.alpha;
       canvas.style.opacity = String(p.alpha);
+      // D-195: no ring in this stretch (S07, S09): the full-screen canvas takes no part in the frame
+      canvas.style.visibility = p.alpha <= 0.001 ? 'hidden' : '';
     }
     // 06 → 07 (D-192): the canvas goes down with the hand photo (a compositor move, the picture is the same)
     const dr = Math.round(p.drop * 10) / 10;
