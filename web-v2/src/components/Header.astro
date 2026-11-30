@@ -38,7 +38,8 @@ const first = sections[0];
           <span class="clock__time" data-clock-time>{first.time}</span>
           <span class="clock__part" data-clock-part>Morning</span>
         </p>
-        <Button href={nav.cta.href} label={nav.cta.label} compact class="nav-cta" />
+        {/* D-201: phones hide the text (nav.css), so the name is set here; it replaces the content, never adds to it */}
+        <Button href={nav.cta.href} label={nav.cta.label} aria-label={nav.cta.label} compact class="nav-cta" />
       </div>
     </div>
   </div>

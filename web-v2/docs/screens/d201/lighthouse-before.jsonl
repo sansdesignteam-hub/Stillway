@@ -1,0 +1,6 @@
+{"form":"mobile","run":1,"performance":98,"accessibility":95,"bestPractices":100,"linkName":0,"buttonName":1,"a11yFails":["link-name"],"lcp":2286,"tbt":59,"cls":0.004}
+{"form":"mobile","run":2,"performance":97,"accessibility":95,"bestPractices":100,"linkName":0,"buttonName":1,"a11yFails":["link-name"],"lcp":2283,"tbt":130,"cls":0.004}
+{"form":"mobile","run":3,"performance":98,"accessibility":95,"bestPractices":100,"linkName":0,"buttonName":1,"a11yFails":["link-name"],"lcp":2284,"tbt":53,"cls":0.004}
+{"form":"desktop","run":1,"performance":100,"accessibility":100,"bestPractices":100,"linkName":1,"buttonName":null,"a11yFails":[],"lcp":285,"tbt":0,"cls":0.014}
+{"form":"desktop","run":2,"performance":100,"accessibility":100,"bestPractices":100,"linkName":1,"buttonName":null,"a11yFails":[],"lcp":397,"tbt":16,"cls":0.009}
+{"form":"desktop","run":3,"performance":98,"accessibility":100,"bestPractices":100,"linkName":1,"buttonName":null,"a11yFails":[],"lcp":291,"tbt":123,"cls":0.014}
