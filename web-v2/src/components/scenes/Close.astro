@@ -520,4 +520,103 @@ import { close as d, finishes as f } from '../../content/copy';
       row-gap: 0;
     }
   }
+  /* D-202: phones and small tablets. The wordmark follows the columns (no empty third grid row
+     doubling the gap above it) and the five social links sit in two columns */
+  @media (max-width: 1023px) {
+    .cl__word {
+      grid-row: auto;
+      margin-top: 0;
+    }
+    .cl__social {
+      grid-template-columns: repeat(2, max-content);
+      column-gap: var(--space-6);
+      row-gap: 0;
+    }
+  }
+  /* D-202: the 40 px the footer lost above goes to its top on tablets, so the FAQ button above it
+     stays out of sight at the last scroll stop */
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .cl__block--foot {
+      padding-top: calc(var(--header-h) + var(--space-10) + var(--space-7));
+    }
+  }
+  /* D-202: small touch tablets: the menu links are 44 px to tap, like the rest of the footer */
+  @media (min-width: 768px) and (max-width: 1023px) and (pointer: coarse) {
+    .cl__menu {
+      gap: 0;
+    }
+    .cl__menu a {
+      display: inline-flex;
+      align-items: center;
+      min-width: 44px;
+      min-height: 44px;
+    }
+    .cl__top {
+      margin-top: 0;
+    }
+  }
+  /* D-202: phones. One left edge, closing line included; one visible space (--cl-v) between groups.
+     Tap rows are 44 px, so about 12 px of that space is already inside a row — hence the subtractions */
+  @media (max-width: 767px) {
+    .cl__block--foot {
+      --cl-v: var(--space-6);
+      row-gap: calc(var(--cl-v) - var(--space-3));
+    }
+    .cl__statement {
+      justify-self: stretch;
+      width: auto;
+      text-align: left;
+    }
+    .cl__cols {
+      margin-top: var(--space-3);
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--cl-v);
+    }
+    .cl__cols > :nth-child(n) {
+      grid-column: 1;
+    }
+    .cl__cols > :nth-child(2) {
+      gap: 0;
+    }
+    .cl__follow {
+      margin-top: calc(var(--cl-v) - var(--space-3));
+    }
+    /* socials and menu share the same column lines */
+    .cl__social,
+    .cl__menu {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--gutter);
+      row-gap: 0;
+    }
+    .cl__mail,
+    .cl__social a,
+    .cl__menu a {
+      display: inline-flex;
+      align-items: center;
+      justify-self: start;
+      min-width: 44px;
+      min-height: 44px;
+    }
+    /* a hairline (as in the FAQ) parts the menu from the social links, which look the same */
+    .cl__menu {
+      margin-top: calc(var(--space-1) - var(--cl-v));
+      padding-top: var(--space-1);
+      border-top: 1px solid var(--line-on-night);
+    }
+    .cl__top {
+      margin-top: 0;
+    }
+  }
+  /* D-202: short viewports (most phones with the browser bars showing): three columns and tighter
+     groups, so the closing line stays below the navbar at the last scroll stop */
+  @media (max-width: 767px) and (max-height: 799px) {
+    .cl__block--foot {
+      --cl-v: calc(var(--space-4) + var(--space-1));
+    }
+    .cl__social,
+    .cl__menu {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
 </style>
