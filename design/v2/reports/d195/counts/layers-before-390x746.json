@@ -1,0 +1,200 @@
+[
+ {
+  "section": "hero",
+  "u": 0.02,
+  "layers": 18,
+  "drawing": 12,
+  "fullScreenish": 7,
+  "memMB": 2762,
+  "webglDrawsPerSecStill": 60
+ },
+ {
+  "section": "hero",
+  "u": 1.75,
+  "layers": 18,
+  "drawing": 12,
+  "fullScreenish": 7,
+  "memMB": 2762,
+  "webglDrawsPerSecStill": 0
+ },
+ {
+  "section": "why",
+  "u": 0.02,
+  "layers": 16,
+  "drawing": 11,
+  "fullScreenish": 6,
+  "memMB": 2640,
+  "webglDrawsPerSecStill": 0
+ },
+ {
+  "section": "why",
+  "u": 1.8,
+  "layers": 16,
+  "drawing": 11,
+  "fullScreenish": 6,
+  "memMB": 2640,
+  "webglDrawsPerSecStill": 0
+ },
+ {
+  "section": "sleep",
+  "u": 0.02,
+  "layers": 26,
+  "drawing": 16,
+  "fullScreenish": 7,
+  "memMB": 2691,
+  "webglDrawsPerSecStill": 0
+ },
+ {
+  "section": "sleep",
+  "u": 1.8,
+  "layers": 32,
+  "drawing": 20,
+  "fullScreenish": 11,
+  "memMB": 2784,
+  "webglDrawsPerSecStill": 0
+ },
+ {
+  "section": "activity",
+  "u": 0.02,
+  "layers": 42,
+  "drawing": 31,
+  "fullScreenish": 12,
+  "memMB": 3135,
+  "webglDrawsPerSecStill": 0
+ },
+ {
+  "section": "activity",
+  "u": 2.3,
+  "layers": 47,
+  "drawing": 36,
+  "fullScreenish": 14,
+  "memMB": 3147,
+  "webglDrawsPerSecStill": 0
+ },
+ {
+  "section": "insight",
+  "u": 0.02,
+  "layers": 20,
+  "drawing": 15,
+  "fullScreenish": 7,
+  "memMB": 2647,
+  "webglDrawsPerSecStill": 0
+ },
+ {
+  "section": "insight",
+  "u": 1.8,
+  "layers": 27,
+  "drawing": 19,
+  "fullScreenish": 8,
+  "memMB": 2734,
+  "webglDrawsPerSecStill": 0
+ },
+ {
+  "section": "details",
+  "u": 0.02,
+  "layers": 20,
+  "drawing": 13,
+  "fullScreenish": 7,
+  "memMB": 2683,
+  "webglDrawsPerSecStill": 0
+ },
+ {
+  "section": "details",
+  "u": 3.8,
+  "layers": 16,
+  "drawing": 11,
+  "fullScreenish": 6,
+  "memMB": 2640,
+  "webglDrawsPerSecStill": 0
+ },
+ {
+  "section": "specs",
+  "u": 0.02,
+  "layers": 21,
+  "drawing": 13,
+  "fullScreenish": 6,
+  "memMB": 2646,
+  "webglDrawsPerSecStill": 0
+ },
+ {
+  "section": "specs",
+  "u": 3.3,
+  "layers": 42,
+  "drawing": 34,
+  "fullScreenish": 15,
+  "memMB": 2782,
+  "webglDrawsPerSecStill": 0
+ },
+ {
+  "section": "features",
+  "u": 0.02,
+  "layers": 24,
+  "drawing": 14,
+  "fullScreenish": 9,
+  "memMB": 2740,
+  "webglDrawsPerSecStill": 0
+ },
+ {
+  "section": "features",
+  "u": 1.8,
+  "layers": 24,
+  "drawing": 14,
+  "fullScreenish": 9,
+  "memMB": 2741,
+  "webglDrawsPerSecStill": 0
+ },
+ {
+  "section": "app",
+  "u": 0.02,
+  "layers": 39,
+  "drawing": 22,
+  "fullScreenish": 11,
+  "memMB": 2798,
+  "webglDrawsPerSecStill": 0
+ },
+ {
+  "section": "app",
+  "u": 3.3,
+  "layers": 34,
+  "drawing": 21,
+  "fullScreenish": 12,
+  "memMB": 2805,
+  "webglDrawsPerSecStill": 0
+ },
+ {
+  "section": "finishes",
+  "u": 0.02,
+  "layers": 38,
+  "drawing": 26,
+  "fullScreenish": 14,
+  "memMB": 2979,
+  "webglDrawsPerSecStill": 0
+ },
+ {
+  "section": "finishes",
+  "u": 0.31,
+  "layers": 38,
+  "drawing": 26,
+  "fullScreenish": 14,
+  "memMB": 2979,
+  "webglDrawsPerSecStill": 0
+ },
+ {
+  "section": "close",
+  "u": 0.02,
+  "layers": 23,
+  "drawing": 14,
+  "fullScreenish": 9,
+  "memMB": 2876,
+  "webglDrawsPerSecStill": 0
+ },
+ {
+  "section": "close",
+  "u": 2.2,
+  "layers": 22,
+  "drawing": 13,
+  "fullScreenish": 8,
+  "memMB": 2836,
+  "webglDrawsPerSecStill": 0
+ }
+]

@@ -1,0 +1,23 @@
+{
+ "url": "https://stillway-two.vercel.app/",
+ "lighthouseVersion": "13.6.0",
+ "fetchTime": "2026-11-30T05:55:02.105Z",
+ "benchmarkIndex": 2667.5,
+ "formFactor": "mobile",
+ "scores": {
+  "performance": 0.9,
+  "accessibility": 0.95,
+  "best-practices": 1,
+  "seo": 0.63,
+  "agentic-browsing": 0.5
+ },
+ "metrics": {
+  "fcp": 1074.0230000000001,
+  "lcp": 1542.5230000000001,
+  "tbt": 399.5,
+  "cls": 0,
+  "si": 1898.891525921178,
+  "tti": 3016.523
+ },
+ "robots": 0
+}

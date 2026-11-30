@@ -1,0 +1,23 @@
+{
+ "url": "http://localhost:4611/",
+ "lighthouseVersion": "13.6.0",
+ "fetchTime": "2026-11-30T05:54:48.265Z",
+ "benchmarkIndex": 3005.5,
+ "formFactor": "desktop",
+ "scores": {
+  "performance": 1,
+  "accessibility": 1,
+  "best-practices": 1,
+  "seo": 0.63,
+  "agentic-browsing": 1
+ },
+ "metrics": {
+  "fcp": 287.1331,
+  "lcp": 521.6331,
+  "tbt": 0,
+  "cls": 0.011725982072498033,
+  "si": 386.9351754243776,
+  "tti": 524.4831
+ },
+ "robots": 0
+}
