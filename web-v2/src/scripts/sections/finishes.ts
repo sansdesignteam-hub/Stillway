@@ -142,7 +142,11 @@ let still: HTMLElement | null = null;
 let track: HTMLElement | null = null;
 const TIN = 1.3; // sections.ts finishes.tin
 const vhNow = () => vp.h;
-/** D-171: phones — the S10 track is as long as its column (+ a short rest), desktop keeps --len */
+/** D-171: phones — the S10 track is as long as its column, desktop keeps --len.
+ *  D-195 M-20: exactly as long. The 10 → 11 connection (same length and order) starts the moment the
+ *  end of the panel is fully on screen, so the ring and the closing line come in behind it. The track
+ *  used to add a rest of 0.25 screen and never go under (TIN + 0.25) screens: up to half a screen of
+ *  empty scroll after the panel on tall phones. */
 const flowTrack = () => {
   if (!track || !front) return;
   if (!phoneMq.matches) {
@@ -152,8 +156,8 @@ const flowTrack = () => {
   }
   const H = vhNow();
   // the column starts right under S09 as it leaves (FLOW screens after the track top), so 09 → 10
-  // reads as one page; at least TIN + a rest, so u still reaches the S10 states (clock, hash, nav)
-  track.style.height = `${Math.round(Math.max((TIN + 0.25) * H, FLOW * H + Math.max(0, front.offsetHeight - H) + 0.25 * H))}px`;
+  // reads as one page; never shorter than the landing of #finishes (FLOW screens), which stays in S10
+  track.style.height = `${Math.round(Math.max(FLOW * H + 8, front.offsetHeight))}px`;
   track.dataset.tin = String(FLOW); // deep links / nav land with the column's top at the top
 };
 /** D-172: phones — S09 goes up 1:1 at the start of the S10 track, the column follows straight on */
