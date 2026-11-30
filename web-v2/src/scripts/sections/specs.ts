@@ -94,7 +94,9 @@ function layout(ctx: Ctx) {
   // front card: 3:4; desktop it also leaves room for the two caption columns, phones for the text below
   const margin = Math.min(40, Math.max(16, W * 0.028));
   const col = Math.min(316, W * 0.22); // = Specs.astro .sp__ttl / .sp__right
-  const fw = m ? Math.min(W * 0.68, (H - nav - 270) * 0.75) : Math.min(H * FRONT_H * 0.75, W - 2 * (margin + col + 24));
+  // D-195 M-20: tall phones — the front card grows into the height the text does not need (up to
+  // 82 % of the width, with 30 px more air than on short ones); short phones keep their size
+  const fw = m ? Math.max(Math.min(W * 0.68, (H - nav - 270) * 0.75), Math.min(W * 0.82, (H - nav - 300) * 0.75)) : Math.min(H * FRONT_H * 0.75, W - 2 * (margin + col + 24));
   const fh = fw / 0.75;
   // desktop: centred below the navbar; phones: stack, counter row and text centred as one
   // the layers behind step up (reference ≈ 12 % of the card per layer), never into the navbar; the
@@ -125,13 +127,16 @@ function layout(ctx: Ctx) {
   const rw = m ? (W - 32 - 3 * 8) / 4 : 179.93 * k;
   const rgap = m ? 8 : 19.99 * k;
   const rowW = 4 * rw + 3 * rgap;
-  const row = (i: number): Slot => ({ x: cx - rowW / 2 + rw / 2 + i * (rw + rgap), y: cy, w: rw, h: rw * 1.25, s: rw / bw, o: 1 });
+  // D-195 M-20: phones — States 1–2 (words, row) sit in the middle between the navbar and the foot of
+  // the screen (G-11), not at the stack's centre, which is higher because the text lies under it
+  const iy = m ? (H + nav) / 2 : cy;
+  const row = (i: number): Slot => ({ x: cx - rowW / 2 + rw / 2 + i * (rw + rgap), y: iy, w: rw, h: rw * 1.25, s: rw / bw, o: 1 });
   // the end: the small Rinse card (Figma State 7 195 × 244); its y is set by endLayout (D-150)
   const ew = m ? Math.min(W * 0.4, H * 0.21) : 195 * k;
   const E: Slot = { x: cx, y: H / 2, w: ew, h: ew * 1.25, s: ew / bw, o: 1 };
   // the photo frame (Figma inset 24 / 40)
   const ey = m ? 16 : 24;
-  return { W, H, m, k, cx, cy, ly, bw, bh, F, B1, B2, B3, N, N2, row, rowW, E, ey };
+  return { W, H, m, k, cx, cy, iy, ly, bw, bh, F, B1, B2, B3, N, N2, row, rowW, E, ey };
 }
 type L7 = ReturnType<typeof layout>;
 
@@ -434,11 +439,11 @@ export const specs: SectionMotion = {
     if (m) {
       // phones: two lines in the middle → above / below the row → out to the sides
       const rowH = L.row(0).h;
-      const fit = Math.min(1, (W - 32) / Math.max(w0, w1, 1), (L.cy - rowH / 2 - headerH - 16) / Math.max(wordH, 1));
+      const fit = Math.min(1, (W - 32) / Math.max(w0, w1, 1), (L.iy - rowH / 2 - headerH - 16) / Math.max(wordH, 1));
       const sc = lerp(1, Math.min(fit, 0.8), split);
       const h = wordH * sc;
-      const y0 = lerp(L.cy - wordH, L.cy - rowH / 2 - 12 - h, split);
-      const y1 = lerp(L.cy, L.cy + rowH / 2 + 12, split);
+      const y0 = lerp(L.iy - wordH, L.iy - rowH / 2 - 12 - h, split);
+      const y1 = lerp(L.iy, L.iy + rowH / 2 + 12, split);
       tf(words[0], inn * (1 - leave), tsl(W / 2 - (w0 * sc) / 2, y0, sc));
       tf(words[1], inn * (1 - leave), tsl(W / 2 - (w1 * sc) / 2, y1, sc));
     } else {
