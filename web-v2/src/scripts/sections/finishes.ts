@@ -205,6 +205,12 @@ export const finishes: SectionMotion = {
     });
     // a track above can change its length (S09 … S01 are sized by the viewport): measured again then
     window.addEventListener('resize', () => (box.key = ''));
+    // and whenever the column or the ring area changes size for any other reason (a picture or a font
+    // that arrives late): the observer reports after the layout, it does not force one
+    if ('ResizeObserver' in window) {
+      const ro = new ResizeObserver(() => (box.key = ''));
+      [front, el.drag, track].forEach((n) => n && ro.observe(n));
+    }
   },
   update(u, ctx) {
     if (phoneMq.matches) {
