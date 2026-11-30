@@ -177,7 +177,7 @@ export const finishes = {
 };
 
 export const close = {
-  status: 'draft (home-copy-v2 §11); FAQ battery approved in full D-099; footer D-045/D-067/D-069',
+  status: 'draft (home-copy-v2 §11); FAQ battery approved in full D-099; footer D-045/D-067/D-069; footer links D-199 (the "Follow Sans Brothers" label and text format are a PM proposal)',
   kicker: 'Tomorrow morning,',
   line: 'see your night.',
   cta: 'Find your size and finish',
@@ -193,10 +193,19 @@ export const close = {
   ],
   statement: 'Sleep on it. Stillway keeps the pattern.',
   signature: '©STILLWAY x SANS BROTHERS',
-  credit: 'A concept project by Sans Brothers.',
+  // D-199: the studio name inside the credit line is a link
+  credit: { before: 'A concept project by ', name: 'Sans Brothers', after: '.', href: 'https://www.sansbrothers.com/' },
   disclaimer: 'Stillway is a concept project and is not for sale. Product images are AI-generated. All app data is simulated.',
   contactLabel: 'Business enquiry',
   email: 'hello@sansbrothers.com',
+  socialLabel: 'Follow Sans Brothers',
+  social: [
+    { label: 'Dribbble', href: 'https://dribbble.com/sansbrothers' },
+    { label: 'Behance', href: 'https://www.behance.net/sansbrothers' },
+    { label: 'Instagram', href: 'https://www.instagram.com/hellosansbrothers/' },
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/company/hello-sans-brothers/' },
+    { label: 'Contra', href: 'https://contra.com/sansbrothers/work' },
+  ],
   menu: [
     { label: 'Rhythm', href: '#sleep' },
     { label: 'The ring', href: '#details' },
