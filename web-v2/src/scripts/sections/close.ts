@@ -133,6 +133,9 @@ export const close: SectionMotion = {
     // the glow rises with the end of the connection and leaves upward with the ring
     put(el.glow, { o: seg(u, -0.5, 0) * (1 - seg(trackY / view.h, 0.6, 1)), y: -trackY }, ctx);
   },
+  // D-195 M-19: states 1–2 are pinned (clear navbar); once the column has moved far enough for the
+  // ring and the closing line to reach the navbar, it is a page: FAQ and footer scroll under it
+  underNav: () => trackY > view.h * 0.22,
   ring(u, ctx) {
     const m = ctx.mobile;
     const H = view.h;

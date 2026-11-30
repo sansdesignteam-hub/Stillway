@@ -162,7 +162,9 @@ const FLOW = 1;
    position, the ring area's box inside the column), not from the layout in every frame: S10 is updated
    all through S09 and S11 too, and each read there forced a layout of the page right after the other
    sections had written their styles. */
-let box = { key: '', trackTop: 0, dragTop: 0, dragH: 0, ringTop: 0, ringH: 0 };
+let box = { key: '', trackTop: 0, dragTop: 0, dragH: 0, ringTop: 0, ringH: 0, colH: 0 };
+/** D-195 M-19: the column's screen y of the last update; null on desktop */
+let colY: number | null = null;
 const boxKey = () => `${window.innerWidth}x${vhNow()}|${track?.style.height}|${fontsIn}`;
 let fontsIn = 0;
 const measureBox = () => {
@@ -171,7 +173,7 @@ const measureBox = () => {
   // the ring area inside the column, to the fraction of a pixel (the ring's pose is set from it)
   const dr = el.drag?.getBoundingClientRect();
   const cr = front?.getBoundingClientRect();
-  box = { key, trackTop: pageTop(track), dragTop: el.drag?.offsetTop ?? 0, dragH: el.drag?.offsetHeight ?? 0, ringTop: dr && cr ? dr.top - cr.top : 0, ringH: dr?.height ?? 0 };
+  box = { key, trackTop: pageTop(track), dragTop: el.drag?.offsetTop ?? 0, dragH: el.drag?.offsetHeight ?? 0, ringTop: dr && cr ? dr.top - cr.top : 0, ringH: dr?.height ?? 0, colH: front?.offsetHeight ?? 0 };
   return box;
 };
 /** the column's screen y: the page position of the S10 content */
@@ -216,6 +218,7 @@ export const finishes: SectionMotion = {
     if (phoneMq.matches) {
       // D-171: plain flow on phones — everything visible, the column moves with the page
       const y = flowY();
+      colY = y;
       if (front) {
         front.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`; // QA27 M-13: the navbar mask is on its still parent
       }
@@ -231,6 +234,7 @@ export const finishes: SectionMotion = {
       if (el.drag) el.drag.style.pointerEvents = 'auto';
       return;
     }
+    colY = null;
     if (front) front.style.transform = '';
     if (still) still.style.transform = '';
     const W = window.innerWidth;
@@ -248,6 +252,8 @@ export const finishes: SectionMotion = {
     put(el.turn, { o: live ? window4(u, -0.5, -0.05, 0.55, 0.85) : 0 }, ctx);
     if (el.drag) el.drag.style.pointerEvents = u > -0.3 && u < FINISHES_END + 0.2 ? 'auto' : 'none';
   },
+  // the column's title has passed under the navbar and its panel has not yet left it
+  underNav: () => colY !== null && colY < -24 && colY + box.colH > 54,
   ring(u, ctx) {
     const m = ctx.mobile;
     // QA F-17: smaller and a little lower, with air to the title above and the arrows below

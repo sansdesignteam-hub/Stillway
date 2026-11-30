@@ -20,6 +20,7 @@
 import { view } from './viewport';
 import { scrollY, pageTop } from './scroll';
 import { keepLit, LIGHT } from './glow';
+import { choice } from './finish';
 import { fetchPictures, decodePictures, isStill } from './lazy';
 import { sections, dayparts, type SectionDef } from '../content/sections';
 import { clamp01, seg, lerp, put, window4, type Ctx } from './anim';
@@ -42,6 +43,9 @@ export interface SectionMotion {
   init?: (root: HTMLElement) => void;
   update?: (u: number, ctx: Ctx, root: HTMLElement) => void;
   ring?: (u: number, ctx: Ctx) => Pose;
+  /** D-195 M-19: phones — content of this section is scrolling under the navbar right now (S10, S11).
+   *  Asked only right after this section's update, so it answers from what that frame placed */
+  underNav?: () => boolean;
   /** navbar theme override for u (S01 over the photograph uses 'photo'); null = from the background */
   theme?: (u: number) => 'photo' | 'light' | 'dark' | null;
   /** clock text (HH:MM) for u, when the section drives its own clock (S04 follows the photo) */
@@ -387,6 +391,22 @@ export function initStory(opts: { reduced: boolean; subscribe: (fn: () => void) 
     const theme = (!inConn && cur.m.theme?.(u)) || (dark ? 'dark' : 'light');
     if (nav && nav.dataset.theme !== theme) nav.dataset.theme = theme;
     if (document.documentElement.dataset.surface !== theme) document.documentElement.dataset.surface = theme;
+    /* D-195 M-19: phones — where a section scrolls like a page (S10, S11, footer) the navbar gets the
+       section's ground behind it; over the pinned scenes it stays clear. The ground is solid, not a
+       second backdrop blur: the blur was the largest compositing cost on phones (stage A report). In
+       10 → 11 it goes once the ramp's brown reaches the top of the screen (k ≈ 0.45), so no Sand band
+       sits on the dark; the copy there is faded out by the scene masks either way. */
+    let under = false;
+    if (ctx.mobile && !(inConn && cur.def.id === 'close' && k > 0.45))
+      for (let i = Math.max(0, ci - 1); i <= Math.min(items.length - 1, ci + 1); i++) if (items[i].m.underNav?.()) under = true;
+    if (nav) {
+      if (nav.hasAttribute('data-under') !== under) nav.toggleAttribute('data-under', under);
+      // the tone is only written while the ground shows, so it fades out in the colour it had
+      if (under) {
+        const tone = theme !== 'light' ? 'night' : choice.lampOn ? 'lamp' : 'sand';
+        if (nav.dataset.ground !== tone) nav.dataset.ground = tone;
+      }
+    }
     // dark sections and the S01 photograph: Night; light ones: their own ground (Paper or Sand)
     setBars(theme !== 'light' ? 'night' : inConn && prev && !isDark(prev.def.bg) && k < 0.5 ? prev.def.bg : isDark(cur.def.bg) ? 'paper' : cur.def.bg);
 
