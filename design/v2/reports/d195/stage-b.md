@@ -1,6 +1,6 @@
 # D-195 stage B — phone layout (M-19, M-20)
 
-Developer report for PM 2, 30 Nov 2026. Branch `MZaimM/dev-d195-perf`, code `b1552c3` … `d572ae3`. "Before" is stage A (`4e8d24d`), "after" is `d572ae3`. Both were built and served locally.
+Developer report for PM 2, 30 Nov 2026. Branch `MZaimM/dev-d195-perf`, code `b1552c3` … `d572ae3`, plus the review fix to the S10 panel (B5). In the tables, "before" is stage A (`4e8d24d`) and "after" is `d572ae3`; B5 changes one colour and no sizes. All were built and served locally.
 
 Everything here is Chrome 158 phone emulation on a Mac. **Not tested on a physical phone, Safari or the iOS Simulator.** Copy, assets and the approved animation curves are unchanged. All changes apply below 720 px wide; desktop code paths are the same as before.
 
@@ -63,15 +63,28 @@ Screens: `stage-b/s07-<size>.jpg`.
 
 "Empty band" = the longest run of pixel rows under the navbar with no edge in them (a smooth ground or ramp counts as empty). The before values match the card (556 / 723 px).
 
-Screens: `stage-b/s10-s11-<size>.jpg`.
+### B5: the departing panel keeps its colour (PM review)
+
+**Cause.** The phone panel's fill was 60 % Paper and see-through. Because 10 → 11 now starts while the panel is still on screen, it read grey over the dark ramp and the ring showed through it.
+
+**Change.** On phones the fill is the same 60 % Paper mixed into Sand, so it is opaque (one rule in `Finishes.astro`). The panel scrolls out as a cream card and the ring passes behind it. Ramp, ring path, S11 timing and the shortened track are untouched, so the numbers above still hold. S10 at rest looks as before: at all four sizes no pixel differs by more than 2 of 255. Lamp light's panel was already opaque.
+
+10 → 11 strips, `stage-b/s10-s11-<size>.jpg`, with the same scroll positions (0 to 0.85 screen past "panel end on screen"). Rows: stage A, stage B before this fix, with the fix.
+
+![10 → 11 at 390×833](stage-b/s10-s11-390x833.jpg)
+
+![10 → 11 at 390×746](stage-b/s10-s11-390x746.jpg)
+
+Also [375×667](stage-b/s10-s11-375x667.jpg) and [412×915](stage-b/s10-s11-412x915.jpg).
 
 **For PM to judge**
 
 - The remaining 57–59 % is the approved transition itself: the dark ramp rising before the ring and the line arrive. Removing it means changing the connection's timing, which I did not do.
-- The panel now leaves over a darker ground than before. Its translucent fill reads grey for a short stretch (frame "c" in the after row).
-- Starting the connection 0.2 screen earlier still was tried and dropped: the panel stayed on screen into S11 state 1 and read grey for longer.
+- Around half a screen into that stretch the flying ring crosses the navbar logo for a moment (the navbar ground is off there, see the M-19 table).
 
 ## Checks
+
+Functional checks and the program counter were run again with B5.
 
 - Functional checks of stage A (`tools/func.mjs`): 33 of 33.
 - Program counter (`tools/programs.mjs`, 390×746): 34 linked, **0 linked and 0 first drawn during the scroll**. `stage.ts` is untouched.
@@ -80,7 +93,7 @@ Screens: `stage-b/s10-s11-<size>.jpg`.
 
 ## Lighthouse
 
-Lighthouse 13.6.0, local build `d572ae3`, three runs each, median.
+Lighthouse 13.6.0, local build `d572ae3` (not repeated for B5, a single colour value), three runs each, median.
 
 | Preset | Performance (runs) | LCP | TBT | CLS | Accessibility | Best Practices |
 |---|---|---|---|---|---|---|
@@ -91,4 +104,4 @@ Stage A's local runs were 98 / 100. These were not run on the Vercel preview. `n
 
 ## Tools
 
-`tools/stageb.mjs <url> <outDir>` (screenshots and the numbers above, four sizes; raw values in `stage-b/numbers-before.json` and `-after.json`), `tools/sheet.mjs` (before/after sheets).
+`tools/stageb.mjs <url> <outDir>` (screenshots and the numbers above, four sizes; raw values in `stage-b/numbers-before.json` and `-after.json`), `tools/sheet.mjs` (before/after sheets), `tools/strip.mjs <url> <outDir> <label> [lamp]` (10 → 11 strips).
