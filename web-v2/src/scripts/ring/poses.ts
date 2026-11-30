@@ -7,7 +7,7 @@
  * spin: turn about the ring's own axis (radians); brings the engraved logo (outer band, opposite
  *       the sensor window) toward or away from the viewer.
  * roll: turn in the screen plane (radians), applied after rx/ry/rz (default 0).
- * photo: 1 = environment from the hero photograph (D-177: hero-env-warm.jpg, the warm desk) so the ring sits in the
+ * photo: 1 = environment from the hero photograph (D-177, D-194: hero-env-warm-d194.jpg, the warm desk) so the ring sits in the
  *        scene of S01 (D-080); 0 = the V2 env picked by `light`.
  * uncap: 0 = width capped at 82% of the viewport height, 1 = no cap (S01 zoom in).
  * dusk: 1 = the Dusk env (S05), swapped in with an intensity dip like night.

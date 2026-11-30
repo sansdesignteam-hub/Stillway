@@ -1,0 +1,134 @@
+[
+ {
+  "label": "before",
+  "preset": "mobile",
+  "run": 1,
+  "perf": 96,
+  "fcp": 1209,
+  "lcp": 2574,
+  "tbt": 95,
+  "cls": 0,
+  "bench": 3002
+ },
+ {
+  "label": "before",
+  "preset": "mobile",
+  "run": 2,
+  "perf": 96,
+  "fcp": 1715,
+  "lcp": 2573,
+  "tbt": 26,
+  "cls": 0.032,
+  "bench": 3039.5
+ },
+ {
+  "label": "before",
+  "preset": "mobile",
+  "run": 3,
+  "perf": 96,
+  "fcp": 1705,
+  "lcp": 2562,
+  "tbt": 33,
+  "cls": 0.032,
+  "bench": 3026.5
+ },
+ {
+  "label": "before",
+  "preset": "desktop",
+  "run": 1,
+  "perf": 100,
+  "fcp": 288,
+  "lcp": 288,
+  "tbt": 0,
+  "cls": 0.014,
+  "bench": 3061.5
+ },
+ {
+  "label": "before",
+  "preset": "desktop",
+  "run": 2,
+  "perf": 100,
+  "fcp": 288,
+  "lcp": 288,
+  "tbt": 0,
+  "cls": 0.014,
+  "bench": 3010
+ },
+ {
+  "label": "before",
+  "preset": "desktop",
+  "run": 3,
+  "perf": 100,
+  "fcp": 287,
+  "lcp": 287,
+  "tbt": 0,
+  "cls": 0.014,
+  "bench": 3035
+ },
+ {
+  "label": "after",
+  "preset": "mobile",
+  "run": 1,
+  "perf": 70,
+  "fcp": 1209,
+  "lcp": 2355,
+  "tbt": 2032,
+  "cls": 0.004,
+  "bench": 3059.5
+ },
+ {
+  "label": "after",
+  "preset": "mobile",
+  "run": 2,
+  "perf": 98,
+  "fcp": 1212,
+  "lcp": 2288,
+  "tbt": 17,
+  "cls": 0.004,
+  "bench": 3020
+ },
+ {
+  "label": "after",
+  "preset": "mobile",
+  "run": 3,
+  "perf": 98,
+  "fcp": 1211,
+  "lcp": 2342,
+  "tbt": 17,
+  "cls": 0.004,
+  "bench": 3023.5
+ },
+ {
+  "label": "after",
+  "preset": "desktop",
+  "run": 1,
+  "perf": 100,
+  "fcp": 292,
+  "lcp": 292,
+  "tbt": 0,
+  "cls": 0.014,
+  "bench": 2338
+ },
+ {
+  "label": "after",
+  "preset": "desktop",
+  "run": 2,
+  "perf": 100,
+  "fcp": 293,
+  "lcp": 293,
+  "tbt": 0,
+  "cls": 0.014,
+  "bench": 3027
+ },
+ {
+  "label": "after",
+  "preset": "desktop",
+  "run": 3,
+  "perf": 100,
+  "fcp": 415,
+  "lcp": 415,
+  "tbt": 0,
+  "cls": 0.009,
+  "bench": 3024
+ }
+]

@@ -419,7 +419,7 @@ export async function createRingStage(canvas: HTMLCanvasElement): Promise<RingSt
   desk.matrixAutoUpdate = false;
   desk.visible = false;
   scene.add(desk);
-  const lampKey = new THREE.DirectionalLight(0xffb370, 0);
+  const lampKey = new THREE.DirectionalLight(0xffc07e, 0);
   lampKey.castShadow = true;
   lampKey.shadow.mapSize.set(1024, 1024); // D-179 1b: VSM blurs in texels, so a coarser map gives the wide Cycles penumbra
   lampKey.shadow.radius = SHADOW_RADIUS;
@@ -533,7 +533,7 @@ export async function createRingStage(canvas: HTMLCanvasElement): Promise<RingSt
     deskCam.updateMatrixWorld(true);
     const L = deskPose.lights.key;
     LAMP = (L.intensity ?? LAMP) * LAMP_GAIN;
-    lampKey.color.set(L.color ?? '#FFB370');
+    lampKey.color.set(L.color ?? '#FFC07E');
     const Fl = deskPose.lights.fill;
     if (Fl?.type === 'HemisphereLight') {
       deskHemi.color.set(Fl.skyColor ?? '#FFD9B0');
@@ -835,7 +835,7 @@ export async function createRingStage(canvas: HTMLCanvasElement): Promise<RingSt
               vec2 q = abs( hit.xz ) - ( uPedBox.xz - uPedBox.w );
               float sd = length( max( q, 0.0 ) ) + min( max( q.x, q.y ), 0.0 ) - uPedBox.w;
               float onTop = 1.0 - smoothstep( - 0.0015, 0.003, sd );
-              vec3 wood = mix( vec3( 0.52, 0.31, 0.14 ), vec3( 0.60, 0.43, 0.26 ), onTop ); // sRGB: desk, pedestal top
+              vec3 wood = mix( vec3( 0.52, 0.34, 0.215 ), vec3( 0.60, 0.43, 0.29 ), onTop ); // sRGB: desk, pedestal top (D-194 photo)
               wood *= mix( 0.6, 1.0, smoothstep( 0.001, 0.007, distance( hit.xz, uTouch.xz ) ) );
               float lum = dot( gl_FragColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) );
               float k = uRest * down * mix( 1.0, 0.25, smoothstep( 0.003, 0.016, h ) );
@@ -848,7 +848,18 @@ export async function createRingStage(canvas: HTMLCanvasElement): Promise<RingSt
             }`
                 : ''
             }
-            gl_FragColor.rgb = min( gl_FragColor.rgb * mix( vec3( 1.0 ), vec3( 1.05, 0.99, 0.91 ), uRest ), vec3( 1.0 ) );
+            gl_FragColor.rgb = min( gl_FragColor.rgb * mix( vec3( 1.0 ), vec3( 1.025, 0.995, 0.96 ), uRest ), vec3( 1.0 ) );
+            // D-194 tone to the poster's: the new env leaves the live ring flatter than its render
+            // (p05/25/50/75/95 21/38/61/140/177 → 26/40/64/136/193); the difference is added to all
+            // three channels, so the hue stays
+            float tl = dot( gl_FragColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ) * 255.0;
+            float tn = tl < 21.0 ? tl * ( 28.0 / 21.0 )
+              : tl < 38.0 ? mix( 28.0, 40.0, ( tl - 21.0 ) / 17.0 )
+              : tl < 61.0 ? mix( 40.0, 64.0, ( tl - 38.0 ) / 23.0 )
+              : tl < 140.0 ? mix( 64.0, 136.0, ( tl - 61.0 ) / 79.0 )
+              : tl < 177.0 ? mix( 136.0, 193.0, ( tl - 140.0 ) / 37.0 )
+              : mix( 193.0, 255.0, ( tl - 177.0 ) / 78.0 );
+            gl_FragColor.rgb = clamp( gl_FragColor.rgb + uRest * ( tn - tl ) / 255.0, 0.0, 1.0 );
           }
           if ( uSkin > 0.0 ) {
             vec3 sV = normalize( vViewPosition );
@@ -880,7 +891,7 @@ export async function createRingStage(canvas: HTMLCanvasElement): Promise<RingSt
             // (leaning upward: the shade sits above, so the top rim catches it too)
             float edge = pow( 1.0 - gNV, 1.8 ) * smoothstep( 0.25, 0.95, dot( gN.xy, normalize( uGlintDir.xy * vec2( 0.35, 1.0 ) ) ) );
             float a = uGlint * clamp( 0.9 * core + 0.4 * halo + 0.95 * edge, 0.0, 1.0 );
-            vec3 warm = mix( vec3( 1.0, 0.70, 0.28 ), vec3( 1.0, 0.91, 0.62 ), core ); // sRGB gold → pale core
+            vec3 warm = mix( vec3( 1.0, 0.74, 0.37 ), vec3( 1.0, 0.92, 0.68 ), core ); // sRGB gold → pale core (D-194: the less orange lamp)
             gl_FragColor.rgb += a * warm * ( 1.0 - 0.55 * gl_FragColor.rgb ); // soft add: warms silver, never clips hard
             gl_FragColor.rgb = min( gl_FragColor.rgb, vec3( 1.0 ) );
           }` : ''}`,
