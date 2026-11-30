@@ -45,6 +45,11 @@ html.js .scroller {
   -webkit-overflow-scrolling: touch;
   outline: none;
 }
+/* the open phone menu holds the page still (nav.css did this on html, which no longer scrolls);
+   with Lenis running, lenis.stop() does the same */
+html.menu-open .scroller {
+  overflow: hidden;
+}
 .scroller__content {
   position: relative;
 }
