@@ -1,0 +1,145 @@
+{
+ "summary": {
+  "url": "http://localhost:4620/",
+  "mode": "mobile",
+  "viewport": "390x746",
+  "cpuThrottle": 4,
+  "visit": "first",
+  "speed": 1000,
+  "seconds": 69.2,
+  "fps": 43.8,
+  "medianFps": 59.9,
+  "sections45": "7/11",
+  "gaps100": 28,
+  "gaps100PerMin": 24.3,
+  "gaps150": 20,
+  "worstGapMs": 3183,
+  "longTasks": 40,
+  "longTaskMaxMs": 523,
+  "reachedEnd": true,
+  "errors": []
+ },
+ "rows": [
+  {
+   "section": "hero",
+   "fps": 58.6,
+   "medianFps": 59.9,
+   "seconds": 3.5,
+   "longTasks": 0,
+   "longTaskMaxMs": 0,
+   "longTaskSumMs": 0,
+   "gaps100": 0,
+   "worstGapMs": 67
+  },
+  {
+   "section": "why",
+   "fps": 57.9,
+   "medianFps": 59.9,
+   "seconds": 4.2,
+   "longTasks": 1,
+   "longTaskMaxMs": 66,
+   "longTaskSumMs": 66,
+   "gaps100": 1,
+   "worstGapMs": 100
+  },
+  {
+   "section": "sleep",
+   "fps": 55.4,
+   "medianFps": 59.9,
+   "seconds": 6.1,
+   "longTasks": 0,
+   "longTaskMaxMs": 0,
+   "longTaskSumMs": 0,
+   "gaps100": 0,
+   "worstGapMs": 51
+  },
+  {
+   "section": "activity",
+   "fps": 42.1,
+   "medianFps": 59.2,
+   "seconds": 7.1,
+   "longTasks": 6,
+   "longTaskMaxMs": 187,
+   "longTaskSumMs": 625,
+   "gaps100": 3,
+   "worstGapMs": 200
+  },
+  {
+   "section": "insight",
+   "fps": 52.4,
+   "medianFps": 59.9,
+   "seconds": 4.9,
+   "longTasks": 3,
+   "longTaskMaxMs": 123,
+   "longTaskSumMs": 268,
+   "gaps100": 1,
+   "worstGapMs": 167
+  },
+  {
+   "section": "details",
+   "fps": 52.8,
+   "medianFps": 59.9,
+   "seconds": 8.7,
+   "longTasks": 4,
+   "longTaskMaxMs": 145,
+   "longTaskSumMs": 420,
+   "gaps100": 3,
+   "worstGapMs": 151
+  },
+  {
+   "section": "specs",
+   "fps": 47.8,
+   "medianFps": 59.9,
+   "seconds": 8.5,
+   "longTasks": 4,
+   "longTaskMaxMs": 129,
+   "longTaskSumMs": 396,
+   "gaps100": 3,
+   "worstGapMs": 133
+  },
+  {
+   "section": "features",
+   "fps": 33.1,
+   "medianFps": 57.8,
+   "seconds": 5.3,
+   "longTasks": 9,
+   "longTaskMaxMs": 523,
+   "longTaskSumMs": 1178,
+   "gaps100": 4,
+   "worstGapMs": 515
+  },
+  {
+   "section": "app",
+   "fps": 24.4,
+   "medianFps": 59.2,
+   "seconds": 12.3,
+   "longTasks": 10,
+   "longTaskMaxMs": 352,
+   "longTaskSumMs": 1859,
+   "gaps100": 10,
+   "worstGapMs": 3183
+  },
+  {
+   "section": "finishes",
+   "fps": 16.8,
+   "medianFps": 59.9,
+   "seconds": 3,
+   "longTasks": 2,
+   "longTaskMaxMs": 227,
+   "longTaskSumMs": 297,
+   "gaps100": 3,
+   "worstGapMs": 1600
+  },
+  {
+   "section": "close",
+   "fps": 53.4,
+   "medianFps": 59.9,
+   "seconds": 5.7,
+   "longTasks": 1,
+   "longTaskMaxMs": 62,
+   "longTaskSumMs": 62,
+   "gaps100": 0,
+   "worstGapMs": 67
+  }
+ ]
+}

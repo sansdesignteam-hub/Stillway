@@ -11,6 +11,7 @@
  * States 2–3 of the Storyboard (Black, Gold + Lamp) are the visitor's own clicks, not scroll (D-069).
  */
 import { view as vp } from '../viewport';
+import { pageTop, scrollY } from '../scroll';
 import gsap from 'gsap';
 import { put, seg, lerp, window4, type Ctx } from '../anim';
 import { pose, ANGLE, type Pose } from '../ring/poses';
@@ -141,7 +142,11 @@ let still: HTMLElement | null = null;
 let track: HTMLElement | null = null;
 const TIN = 1.3; // sections.ts finishes.tin
 const vhNow = () => vp.h;
-/** D-171: phones — the S10 track is as long as its column (+ a short rest), desktop keeps --len */
+/** D-171: phones — the S10 track is as long as its column, desktop keeps --len.
+ *  D-195 M-20: exactly as long. The 10 → 11 connection (same length and order) starts the moment the
+ *  end of the panel is fully on screen, so the ring and the closing line come in behind it. The track
+ *  used to add a rest of 0.25 screen and never go under (TIN + 0.25) screens: up to half a screen of
+ *  empty scroll after the panel on tall phones. */
 const flowTrack = () => {
   if (!track || !front) return;
   if (!phoneMq.matches) {
@@ -151,14 +156,32 @@ const flowTrack = () => {
   }
   const H = vhNow();
   // the column starts right under S09 as it leaves (FLOW screens after the track top), so 09 → 10
-  // reads as one page; at least TIN + a rest, so u still reaches the S10 states (clock, hash, nav)
-  track.style.height = `${Math.round(Math.max((TIN + 0.25) * H, FLOW * H + Math.max(0, front.offsetHeight - H) + 0.25 * H))}px`;
+  // reads as one page; never shorter than the landing of #finishes (FLOW screens), which stays in S10
+  track.style.height = `${Math.round(Math.max(FLOW * H + 8, front.offsetHeight))}px`;
   track.dataset.tin = String(FLOW); // deep links / nav land with the column's top at the top
 };
 /** D-172: phones — S09 goes up 1:1 at the start of the S10 track, the column follows straight on */
 const FLOW = 1;
+/* D-195: phones — the column's place comes from numbers measured once per size (the track's page
+   position, the ring area's box inside the column), not from the layout in every frame: S10 is updated
+   all through S09 and S11 too, and each read there forced a layout of the page right after the other
+   sections had written their styles. */
+let box = { key: '', trackTop: 0, dragTop: 0, dragH: 0, ringTop: 0, ringH: 0, colH: 0 };
+/** D-195 M-19: the column's screen y of the last update; null on desktop */
+let colY: number | null = null;
+const boxKey = () => `${window.innerWidth}x${vhNow()}|${track?.style.height}|${fontsIn}`;
+let fontsIn = 0;
+const measureBox = () => {
+  const key = boxKey();
+  if (key === box.key || !track) return box;
+  // the ring area inside the column, to the fraction of a pixel (the ring's pose is set from it)
+  const dr = el.drag?.getBoundingClientRect();
+  const cr = front?.getBoundingClientRect();
+  box = { key, trackTop: pageTop(track), dragTop: el.drag?.offsetTop ?? 0, dragH: el.drag?.offsetHeight ?? 0, ringTop: dr && cr ? dr.top - cr.top : 0, ringH: dr?.height ?? 0, colH: front?.offsetHeight ?? 0 };
+  return box;
+};
 /** the column's screen y: the page position of the S10 content */
-const flowY = () => (track ? track.getBoundingClientRect().top + FLOW * vhNow() : 0);
+const flowY = () => (track ? measureBox().trackTop - scrollY() + FLOW * vhNow() : 0);
 /** fully shown, no motion offset ([data-a] starts at opacity 0 in CSS, so 1 is written inline) */
 const clearInline = (n: HTMLElement | null) => {
   if (!n) return;
@@ -182,12 +205,24 @@ export const finishes: SectionMotion = {
     flowTrack();
     window.addEventListener('resize', flowTrack);
     phoneMq.addEventListener('change', flowTrack);
-    document.fonts?.ready.then(flowTrack);
+    document.fonts?.ready.then(() => {
+      fontsIn++;
+      flowTrack();
+    });
+    // a track above can change its length (S09 … S01 are sized by the viewport): measured again then
+    window.addEventListener('resize', () => (box.key = ''));
+    // and whenever the column or the ring area changes size for any other reason (a picture or a font
+    // that arrives late): the observer reports after the layout, it does not force one
+    if ('ResizeObserver' in window) {
+      const ro = new ResizeObserver(() => (box.key = ''));
+      [front, el.drag, track].forEach((n) => n && ro.observe(n));
+    }
   },
   update(u, ctx) {
     if (phoneMq.matches) {
       // D-171: plain flow on phones — everything visible, the column moves with the page
       const y = flowY();
+      colY = y;
       if (front) {
         front.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`; // QA27 M-13: the navbar mask is on its still parent
       }
@@ -198,10 +233,12 @@ export const finishes: SectionMotion = {
         clearInline(el.turn);
         el.turn.style.visibility = live ? '' : 'hidden';
       }
-      if (still && el.drag) still.style.transform = `translate3d(0, ${(y + el.drag.offsetTop + el.drag.offsetHeight / 2 - still.offsetHeight / 2).toFixed(1)}px, 0)`;
+      // the still is only there without the 3D ring; its height comes with its picture, so it is read then
+      if (still && el.drag && !live) still.style.transform = `translate3d(0, ${(y + box.dragTop + box.dragH / 2 - still.offsetHeight / 2).toFixed(1)}px, 0)`;
       if (el.drag) el.drag.style.pointerEvents = 'auto';
       return;
     }
+    colY = null;
     if (front) front.style.transform = '';
     if (still) still.style.transform = '';
     const W = window.innerWidth;
@@ -219,6 +256,8 @@ export const finishes: SectionMotion = {
     put(el.turn, { o: live ? window4(u, -0.5, -0.05, 0.55, 0.85) : 0 }, ctx);
     if (el.drag) el.drag.style.pointerEvents = u > -0.3 && u < FINISHES_END + 0.2 ? 'auto' : 'none';
   },
+  // the column's title has passed under the navbar and its panel has not yet left it
+  underNav: () => colY !== null && colY < -24 && colY + box.colH > 54,
   ring(u, ctx) {
     const m = ctx.mobile;
     // QA F-17: smaller and a little lower, with air to the title above and the arrows below
@@ -235,7 +274,8 @@ export const finishes: SectionMotion = {
     };
     if (m && el.drag) {
       // D-171: the ring sits in the column's ring area and scrolls with it, no scale change
-      const r = el.drag.getBoundingClientRect();
+      // D-195: the ring area's box from the measured numbers (it was read from the layout in every frame)
+      const r = { top: flowY() + box.ringTop, height: box.ringH };
       return pose({ x: 0, y: 0.5 - (r.top + r.height / 2) / H, w: Math.min(0.56, (r.height * 0.78) / W), ...ANGLE.threeQuarter, ry: ANGLE.threeQuarter.ry + view.yaw, ...finishPose(1), lamp: choice.lamp });
     }
     const s1 = m ? phone() : desk;

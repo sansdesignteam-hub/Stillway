@@ -94,7 +94,9 @@ function layout(ctx: Ctx) {
   // front card: 3:4; desktop it also leaves room for the two caption columns, phones for the text below
   const margin = Math.min(40, Math.max(16, W * 0.028));
   const col = Math.min(316, W * 0.22); // = Specs.astro .sp__ttl / .sp__right
-  const fw = m ? Math.min(W * 0.68, (H - nav - 270) * 0.75) : Math.min(H * FRONT_H * 0.75, W - 2 * (margin + col + 24));
+  // D-195 M-20: tall phones — the front card grows into the height the text does not need (up to
+  // 82 % of the width, with 30 px more air than on short ones); short phones keep their size
+  const fw = m ? Math.max(Math.min(W * 0.68, (H - nav - 270) * 0.75), Math.min(W * 0.82, (H - nav - 300) * 0.75)) : Math.min(H * FRONT_H * 0.75, W - 2 * (margin + col + 24));
   const fh = fw / 0.75;
   // desktop: centred below the navbar; phones: stack, counter row and text centred as one
   // the layers behind step up (reference ≈ 12 % of the card per layer), never into the navbar; the
@@ -125,17 +127,23 @@ function layout(ctx: Ctx) {
   const rw = m ? (W - 32 - 3 * 8) / 4 : 179.93 * k;
   const rgap = m ? 8 : 19.99 * k;
   const rowW = 4 * rw + 3 * rgap;
-  const row = (i: number): Slot => ({ x: cx - rowW / 2 + rw / 2 + i * (rw + rgap), y: cy, w: rw, h: rw * 1.25, s: rw / bw, o: 1 });
+  // D-195 M-20: phones — States 1–2 (words, row) sit in the middle between the navbar and the foot of
+  // the screen (G-11), not at the stack's centre, which is higher because the text lies under it
+  const iy = m ? (H + nav) / 2 : cy;
+  const row = (i: number): Slot => ({ x: cx - rowW / 2 + rw / 2 + i * (rw + rgap), y: iy, w: rw, h: rw * 1.25, s: rw / bw, o: 1 });
   // the end: the small Rinse card (Figma State 7 195 × 244); its y is set by endLayout (D-150)
   const ew = m ? Math.min(W * 0.4, H * 0.21) : 195 * k;
   const E: Slot = { x: cx, y: H / 2, w: ew, h: ew * 1.25, s: ew / bw, o: 1 };
   // the photo frame (Figma inset 24 / 40)
   const ey = m ? 16 : 24;
-  return { W, H, m, k, cx, cy, ly, bw, bh, F, B1, B2, B3, N, N2, row, rowW, E, ey };
+  return { W, H, m, k, cx, cy, iy, ly, bw, bh, F, B1, B2, B3, N, N2, row, rowW, E, ey };
 }
 type L7 = ReturnType<typeof layout>;
 
 let lastKey = '';
+let sizeKey = '';
+let sz = { the: { w: 0, h: 0 }, ev: { w: 0, h: 0 }, cap: { w: 0, h: 0 }, etext: { w: 0, h: 0 } };
+let photo = { iw: 3840, ih: 2400, px: 0.5, py: 0.5 };
 function measure(ctx: Ctx): L7 {
   const L = layout(ctx);
   const key = `${L.W}x${L.H}${ctx.mobile}`;
@@ -147,10 +155,22 @@ function measure(ctx: Ctx): L7 {
     root.style.setProperty('--par', `${(PAR * (L.H - L.ey)).toFixed(1)}px`);
     headerH = parseFloat(getComputedStyle(root).getPropertyValue('--header-h')) || (ctx.mobile ? 60 : 76);
   }
-  if (words[0] && words[0].offsetWidth !== wordW[0]) {
+  /* D-195: every size the motion needs is read here, once per layout (and again after the fonts or a
+     resize: rebuild() clears the key), not in every frame — each read in a frame forced a layout of
+     the page right after the other sections had written their styles. */
+  if (key !== sizeKey && words[0]) {
+    sizeKey = key;
     wordW = [words[0].offsetWidth, words[1].offsetWidth];
     wordH = words[0].offsetHeight;
     wordFs = parseFloat(getComputedStyle(words[0]).fontSize) || 160;
+    const wh = (e: HTMLElement | null) => ({ w: e?.offsetWidth ?? 0, h: e?.offsetHeight ?? 0 });
+    sz = { the: wh(el.the), ev: wh(el.evword), cap: wh(el.caption), etext: wh(el.etext) };
+    // the everyday photo: its own size and where CSS anchors it in its box (object-position)
+    const img = el.everyimg as HTMLImageElement | null;
+    if (img) {
+      const op = getComputedStyle(img).objectPosition.split(' ').map((v) => parseFloat(v) / 100);
+      photo = { iw: img.naturalWidth || Number(img.getAttribute('width')) || 3840, ih: img.naturalHeight || Number(img.getAttribute('height')) || 2400, px: Number.isFinite(op[0]) ? op[0] : 0.5, py: Number.isFinite(op[1]) ? op[1] : 0.5 };
+    }
   }
   return L;
 }
@@ -264,9 +284,9 @@ function lines(list: HTMLElement[], inP: number, outP: number) {
  * desktop and phones alike). The caption stands free under the descender of the "y" and the card.
  */
 function endLayout(L: L7) {
-  const th = el.the?.offsetHeight ?? 0;
-  const eh = el.evword?.offsetHeight ?? 0;
-  const ch = el.caption?.offsetHeight ?? 0;
+  const th = sz.the.h;
+  const eh = sz.ev.h;
+  const ch = sz.cap.h;
   const h = L.E.h;
   // offsets from the card centre
   // D-175: one line "The everyday." across the middle of the card, a little below its centre (State 15)
@@ -339,12 +359,24 @@ export const specs: SectionMotion = {
       count: q('[data-s-count]'),
       arc: q('[data-s-arc]'),
       caption: q('[data-s-caption]'),
+      everyimg: q('.sp__everyimg'),
       capi: q('[data-s-capi]'),
     };
     const all = (s: string, from: ParentNode = r) => [...from.querySelectorAll<HTMLElement>(s)];
     cards = all('[data-s-card]');
     words = all('[data-s-w]');
     words.forEach((w) => (w.style.transformOrigin = '0 0')); // D-172: the parts shrink from their top left
+    // D-195: the everyday frame is full bleed in the layout; the frame itself is a clip-path (update)
+    if (el.every) {
+      el.every.style.inset = '0';
+      el.every.style.borderRadius = '0';
+    }
+    if (el.everyimg) {
+      el.everyimg.style.transformOrigin = '0 0';
+      el.everyimg.style.willChange = 'transform';
+      // its real proportions (the phone file is another crop) are known once it has loaded
+      el.everyimg.addEventListener('load', () => (sizeKey = ''));
+    }
     texts = all('[data-s-text]');
     nums = all('[data-s-num]');
     chars = texts.map((t) => all('[data-s-ch]', t));
@@ -376,6 +408,7 @@ export const specs: SectionMotion = {
       buildMasks();
       alignThe();
       lastKey = '';
+      sizeKey = '';
     };
     rebuild();
     document.fonts?.ready.then(rebuild);
@@ -406,11 +439,11 @@ export const specs: SectionMotion = {
     if (m) {
       // phones: two lines in the middle → above / below the row → out to the sides
       const rowH = L.row(0).h;
-      const fit = Math.min(1, (W - 32) / Math.max(w0, w1, 1), (L.cy - rowH / 2 - headerH - 16) / Math.max(wordH, 1));
+      const fit = Math.min(1, (W - 32) / Math.max(w0, w1, 1), (L.iy - rowH / 2 - headerH - 16) / Math.max(wordH, 1));
       const sc = lerp(1, Math.min(fit, 0.8), split);
       const h = wordH * sc;
-      const y0 = lerp(L.cy - wordH, L.cy - rowH / 2 - 12 - h, split);
-      const y1 = lerp(L.cy, L.cy + rowH / 2 + 12, split);
+      const y0 = lerp(L.iy - wordH, L.iy - rowH / 2 - 12 - h, split);
+      const y1 = lerp(L.iy, L.iy + rowH / 2 + 12, split);
       tf(words[0], inn * (1 - leave), tsl(W / 2 - (w0 * sc) / 2, y0, sc));
       tf(words[1], inn * (1 - leave), tsl(W / 2 - (w1 * sc) / 2, y1, sc));
     } else {
@@ -493,11 +526,29 @@ export const specs: SectionMotion = {
     const lift = frameTop - L.ey; // px still to go
     if (el.every) {
       const ex = m ? 16 : Math.min(40, W * 0.028);
-      const es = el.every.style;
-      const ins = `${(L.ey * shut).toFixed(1)}px ${(ex * shut).toFixed(1)}px`;
-      if (es.inset !== ins) es.inset = ins;
-      es.borderRadius = `${(14 * shut).toFixed(1)}px`;
-      tf(el.every, u > RISE - 0.02 ? 1 : 0, ctx.reduced ? '' : tr(0, lift));
+      /* D-195 M-21: the frame opens to full bleed without a layout. It used to grow by `inset` and
+         `border-radius`, which laid the frame and its photo out again and repainted the photo at a new
+         size in every frame of 07 → 08. Now the element is always full bleed and the frame is a
+         clip-path; the photo, which CSS fits to the frame (object-fit: cover), keeps the exact size
+         and place the fitted box would give it through a transform — the same picture, moved by the
+         compositor only. */
+      const fx = ex * shut;
+      const fy = L.ey * shut;
+      const clip = shut > 0.0005 ? `inset(${fy.toFixed(1)}px ${fx.toFixed(1)}px round ${(14 * shut).toFixed(1)}px)` : '';
+      tf(el.every, u > RISE - 0.02 ? 1 : 0, ctx.reduced ? '' : tr(0, lift), clip);
+      if (el.everyimg) {
+        const par = PAR * (L.H - L.ey);
+        // object-fit: cover of the photo in a box w × h: its scale and its top left corner in the box
+        const fit = (w: number, h: number) => {
+          const sc = Math.max(w / photo.iw, h / photo.ih);
+          return { sc, x: (w - photo.iw * sc) * photo.px, y: (h - photo.ih * sc) * photo.py };
+        };
+        const full = fit(W, H + par); // the box as it is laid out now (full bleed)
+        const now = fit(W - 2 * fx, H - 2 * fy + par); // the box the frame gave it
+        const k = now.sc / full.sc;
+        const t = Math.abs(k - 1) < 1e-5 && fx < 0.01 && fy < 0.01 ? '' : `translate3d(${(fx + now.x - k * full.x).toFixed(2)}px, ${(fy + now.y - k * full.y).toFixed(2)}px, 0) scale(${k.toFixed(5)})`;
+        if (el.everyimg.style.transform !== t) el.everyimg.style.transform = t;
+      }
       tf(el.par, 1, ctx.reduced ? '' : tr(0, -PAR * lift));
       if (el.dark) el.dark.style.opacity = seg(u, END, END + 0.75).toFixed(3);
     }
@@ -505,22 +556,20 @@ export const specs: SectionMotion = {
     // with it (same lift, so the two never cross during the rise) and stands free under the word,
     // below the descender of "y" (and below the card)
     if (el.etext && el.the && el.evword) {
-      const tw = el.evword.offsetWidth;
-      const th = el.the.offsetHeight;
-      const eh = el.evword.offsetHeight;
+      const tw = sz.ev.w;
       const top = G.textTop; // block top, at rest (endLayout)
       const rise = ctx.reduced ? 0 : lift;
       const left = W / 2 - tw / 2;
       // clipped to the photo frame, so the soft text shadow never spills onto the Sand around it
       const fx = (m ? 16 : Math.min(40, W * 0.028)) * shut;
       const fy = L.ey * shut;
-      const bw = el.etext.offsetWidth;
-      const bh = el.etext.offsetHeight;
+      const bw = sz.etext.w;
+      const bh = sz.etext.h;
       const ty0 = top + rise;
       const clip = `inset(${(fy + rise - ty0).toFixed(1)}px ${(left + bw - (W - fx)).toFixed(1)}px ${(ty0 + bh - (H - fy + rise)).toFixed(1)}px ${(fx - left).toFixed(1)}px)`;
       tf(el.etext, (u > RISE ? 1 : 0) * (1 - out), tr(left, ty0), clip);
       if (el.caption) {
-        const cw = el.caption.offsetWidth;
+        const cw = sz.cap.w;
         // D-175: centred under the card (State 15)
         const x = W / 2 - cw / 2;
         const y = G.capTop;

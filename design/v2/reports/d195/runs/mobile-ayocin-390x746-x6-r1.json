@@ -1,0 +1,46 @@
+{
+ "summary": {
+  "url": "https://ayocin.com/",
+  "mode": "mobile",
+  "viewport": "390x746",
+  "cpuThrottle": 6,
+  "visit": "first",
+  "speed": 1000,
+  "seconds": 151.2,
+  "fps": 59,
+  "medianFps": 59.9,
+  "sections45": "2/2",
+  "gaps100": 5,
+  "gaps100PerMin": 2,
+  "gaps150": 2,
+  "worstGapMs": 233,
+  "longTasks": 17,
+  "longTaskMaxMs": 140,
+  "reachedEnd": false,
+  "errors": []
+ },
+ "rows": [
+  {
+   "section": "P01",
+   "fps": 57.5,
+   "medianFps": 59.9,
+   "seconds": 3.8,
+   "longTasks": 1,
+   "longTaskMaxMs": 53,
+   "longTaskSumMs": 53,
+   "gaps100": 0,
+   "worstGapMs": 67
+  },
+  {
+   "section": "P02",
+   "fps": 59.1,
+   "medianFps": 59.9,
+   "seconds": 147.4,
+   "longTasks": 16,
+   "longTaskMaxMs": 140,
+   "longTaskSumMs": 1243,
+   "gaps100": 5,
+   "worstGapMs": 233
+  }
+ ]
+}

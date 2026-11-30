@@ -18,7 +18,9 @@
  * pose of the state; no breathing loop.
  */
 import { view } from './viewport';
+import { scrollY, pageTop } from './scroll';
 import { keepLit, LIGHT } from './glow';
+import { choice } from './finish';
 import { fetchPictures, decodePictures, isStill } from './lazy';
 import { sections, dayparts, type SectionDef } from '../content/sections';
 import { clamp01, seg, lerp, put, window4, type Ctx } from './anim';
@@ -41,6 +43,9 @@ export interface SectionMotion {
   init?: (root: HTMLElement) => void;
   update?: (u: number, ctx: Ctx, root: HTMLElement) => void;
   ring?: (u: number, ctx: Ctx) => Pose;
+  /** D-195 M-19: phones — content of this section is scrolling under the navbar right now (S10, S11).
+   *  Asked only right after this section's update, so it answers from what that frame placed */
+  underNav?: () => boolean;
   /** navbar theme override for u (S01 over the photograph uses 'photo'); null = from the background */
   theme?: (u: number) => 'photo' | 'light' | 'dark' | null;
   /** clock text (HH:MM) for u, when the section drives its own clock (S04 follows the photo) */
@@ -130,6 +135,19 @@ export function initStory(opts: { reduced: boolean; subscribe: (fn: () => void) 
     }));
   const wipeEl = document.querySelector<HTMLElement>('[data-wipe]')!;
   const nav = document.querySelector<HTMLElement>('[data-nav]');
+  /* D-195 M-17 (4): the browser's own bars take the colour of the section under them. theme-color is
+     what Android Chrome and Safari up to 18 read; Safari 26 reads the page background instead, so the
+     body (never seen: the scroll wrapper covers it) carries the same colour. Written only when the
+     surface changes, a few times per visit. */
+  const themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  let barTone = '';
+  const setBars = (tone: string) => {
+    if (tone === barTone) return;
+    barTone = tone;
+    const hex = '#' + BG[tone].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+    themeMeta?.setAttribute('content', hex);
+    document.body.style.backgroundColor = hex;
+  };
   const clockTime = document.querySelectorAll<HTMLElement>('[data-clock-time]');
   const clockPart = document.querySelectorAll<HTMLElement>('[data-clock-part]');
 
@@ -174,7 +192,7 @@ export function initStory(opts: { reduced: boolean; subscribe: (fn: () => void) 
   const measure = () => {
     vh = view.h;
     ctx.mobile = mq.matches;
-    for (const it of items) it.top = it.track.getBoundingClientRect().top + window.scrollY;
+    for (const it of items) it.top = pageTop(it.track);
   };
 
   let ring: RingStage | null = null;
@@ -225,9 +243,18 @@ export function initStory(opts: { reduced: boolean; subscribe: (fn: () => void) 
     if (location.hash !== next) history.replaceState(history.state, '', location.pathname + location.search + next);
   };
 
+  /** the ramp a → b uses, in the order `frame` decides it below; null = no ramp (a cross-fade or Dusk's mask) */
+  const rampOf = (a: Item, b: Item): string | null => {
+    if (a.def.bg === 'dusk' && b.def.bg !== 'dusk') return 'warm';
+    if (!reduced && a.def.id === 'why' && b.def.id === 'sleep') return 'rise-cocoa';
+    if (b.def.id === 'close' && !isDark(a.def.bg)) return 'rise';
+    if (a.def.bg === 'night' && !isDark(b.def.bg)) return 'plain';
+    return null;
+  };
+
   let t0 = performance.now();
   const frame = () => {
-    const y = window.scrollY;
+    const y = scrollY();
     // current section = last whose track top is above the scroll position
     let ci = 0;
     for (let i = 0; i < items.length; i++) if (y >= items[i].top - 0.5) ci = i;
@@ -328,11 +355,30 @@ export function initStory(opts: { reduced: boolean; subscribe: (fn: () => void) 
       const p = -20 + 140 * k; // dusk edge moves up
       mask = `linear-gradient(to top, #000 ${(p - 20).toFixed(1)}%, transparent ${(p + 20).toFixed(1)}%)`;
     }
+    /* D-195 M-21: the ramp is three screens tall (gradient, grain, blend) and used to be hidden until the
+       frame its transition began, so it was painted for the first time in that frame — the frame S03,
+       S06, S09 and S11 come in. While no transition runs it now waits just outside the screen, in the
+       tone and at the start position of the next one down the page, already painted. Nothing of it is
+       in view there (below the stage for a rising ramp, above it for a falling one). */
+    let rampY = wipeY; // where the element is; wipeY stays "a transition is running" for the navbar below
+    let rampTone = wipeTone;
+    if (rampY === null) {
+      const next = items[ci + 1];
+      const tone = next ? rampOf(cur, next) : null;
+      if (tone) {
+        rampTone = tone;
+        rampY = tone.startsWith('rise') ? 100 : -300;
+      }
+    }
+    // the Dusk layer and its light canvas take no part in the frame while Dusk is not showing
+    const duskV = duskO > 0 ? '' : 'hidden';
+    if (duskEl.style.visibility !== duskV) duskEl.style.visibility = duskV;
     duskEl.style.opacity = duskO.toFixed(3);
-    const wv = wipeY === null || (wipeTone.startsWith('rise') ? wipeY <= -199.99 : wipeY >= -0.01) ? 'hidden' : 'visible';
+    const wv = rampY === null || (rampTone.startsWith('rise') ? rampY <= -199.99 : rampY >= -0.01) ? 'hidden' : 'visible';
     if (wipeEl.style.visibility !== wv) wipeEl.style.visibility = wv;
-    if (wipeY !== null && wipeEl.dataset.tone !== wipeTone) wipeEl.dataset.tone = wipeTone;
-    if (wipeY !== null) wipeEl.style.transform = `translate3d(0, ${wipeY.toFixed(2)}lvh, 0)`;
+    if (rampY !== null && wipeEl.dataset.tone !== rampTone) wipeEl.dataset.tone = rampTone;
+    const rampT = rampY === null ? '' : `translate3d(0, ${rampY.toFixed(2)}lvh, 0)`;
+    if (rampY !== null && wipeEl.style.transform !== rampT) wipeEl.style.transform = rampT;
     if (duskEl.style.maskImage !== mask) {
       duskEl.style.maskImage = mask;
       duskEl.style.webkitMaskImage = mask;
@@ -345,6 +391,24 @@ export function initStory(opts: { reduced: boolean; subscribe: (fn: () => void) 
     const theme = (!inConn && cur.m.theme?.(u)) || (dark ? 'dark' : 'light');
     if (nav && nav.dataset.theme !== theme) nav.dataset.theme = theme;
     if (document.documentElement.dataset.surface !== theme) document.documentElement.dataset.surface = theme;
+    /* D-195 M-19: phones — where a section scrolls like a page (S10, S11, footer) the navbar gets the
+       section's ground behind it; over the pinned scenes it stays clear. The ground is solid, not a
+       second backdrop blur: the blur was the largest compositing cost on phones (stage A report). In
+       10 → 11 it goes once the ramp's brown reaches the top of the screen (k ≈ 0.45), so no Sand band
+       sits on the dark; the copy there is faded out by the scene masks either way. */
+    let under = false;
+    if (ctx.mobile && !(inConn && cur.def.id === 'close' && k > 0.45))
+      for (let i = Math.max(0, ci - 1); i <= Math.min(items.length - 1, ci + 1); i++) if (items[i].m.underNav?.()) under = true;
+    if (nav) {
+      if (nav.hasAttribute('data-under') !== under) nav.toggleAttribute('data-under', under);
+      // the tone is only written while the ground shows, so it fades out in the colour it had
+      if (under) {
+        const tone = theme !== 'light' ? 'night' : choice.lampOn ? 'lamp' : 'sand';
+        if (nav.dataset.ground !== tone) nav.dataset.ground = tone;
+      }
+    }
+    // dark sections and the S01 photograph: Night; light ones: their own ground (Paper or Sand)
+    setBars(theme !== 'light' ? 'night' : inConn && prev && !isDark(prev.def.bg) && k < 0.5 ? prev.def.bg : isDark(cur.def.bg) ? 'paper' : cur.def.bg);
 
     /* clock: changes in the last 30% of a connection (Storyboard §3) */
     // QA G-15: in 02 → 03 the clock changes to 23:10 · Last night as the ground starts to go dark
@@ -437,7 +501,7 @@ export function initStory(opts: { reduced: boolean; subscribe: (fn: () => void) 
   measure();
   {
     let ci = 0;
-    for (let i = 0; i < items.length; i++) if (window.scrollY >= items[i].top - 0.5) ci = i;
+    for (let i = 0; i < items.length; i++) if (scrollY() >= items[i].top - 0.5) ci = i;
     for (let i = Math.max(0, ci - 1); i <= Math.min(items.length - 1, ci + 1); i++) raise(items[i]);
   }
   measure();

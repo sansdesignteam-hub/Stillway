@@ -1,0 +1,3 @@
+[["stillway:envs-done",1396,null],["stillway:table-done",2280,null],["stillway:warm-done",4004,21]] 21/30 imgs not fetched
+frame gaps >60ms [t, ms]: [[68,100],[200,150],[5134,67],[11150,83]]
+long tasks [t, ms]: [[90,91],[227,114],[647,50],[815,58],[5153,51],[11168,73]]

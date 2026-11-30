@@ -1,0 +1,156 @@
+{
+ "summary": {
+  "url": "https://ayocin.com/",
+  "mode": "mobile",
+  "viewport": "390x833",
+  "cpuThrottle": 6,
+  "visit": "first",
+  "speed": 1000,
+  "seconds": 126.4,
+  "fps": 58,
+  "medianFps": 59.9,
+  "sections45": "12/12",
+  "gaps100": 5,
+  "gaps100PerMin": 2.4,
+  "gaps150": 3,
+  "worstGapMs": 201,
+  "longTasks": 17,
+  "longTaskMaxMs": 198,
+  "reachedEnd": true,
+  "errors": []
+ },
+ "rows": [
+  {
+   "section": "P01",
+   "fps": 60,
+   "medianFps": 59.9,
+   "seconds": 3.7,
+   "longTasks": 0,
+   "longTaskMaxMs": 0,
+   "longTaskSumMs": 0,
+   "gaps100": 0,
+   "worstGapMs": 18
+  },
+  {
+   "section": "P02",
+   "fps": 58,
+   "medianFps": 59.9,
+   "seconds": 85.1,
+   "longTasks": 16,
+   "longTaskMaxMs": 198,
+   "longTaskSumMs": 1171,
+   "gaps100": 4,
+   "worstGapMs": 201
+  },
+  {
+   "section": "P03",
+   "fps": 56.9,
+   "medianFps": 59.9,
+   "seconds": 3.5,
+   "longTasks": 0,
+   "longTaskMaxMs": 0,
+   "longTaskSumMs": 0,
+   "gaps100": 1,
+   "worstGapMs": 133
+  },
+  {
+   "section": "P04",
+   "fps": 59.7,
+   "medianFps": 59.9,
+   "seconds": 3.5,
+   "longTasks": 0,
+   "longTaskMaxMs": 0,
+   "longTaskSumMs": 0,
+   "gaps100": 0,
+   "worstGapMs": 34
+  },
+  {
+   "section": "P05",
+   "fps": 60,
+   "medianFps": 59.9,
+   "seconds": 3.6,
+   "longTasks": 0,
+   "longTaskMaxMs": 0,
+   "longTaskSumMs": 0,
+   "gaps100": 0,
+   "worstGapMs": 18
+  },
+  {
+   "section": "P06",
+   "fps": 58.4,
+   "medianFps": 59.9,
+   "seconds": 3.9,
+   "longTasks": 0,
+   "longTaskMaxMs": 0,
+   "longTaskSumMs": 0,
+   "gaps100": 0,
+   "worstGapMs": 34
+  },
+  {
+   "section": "P07",
+   "fps": 54.5,
+   "medianFps": 59.9,
+   "seconds": 3.8,
+   "longTasks": 0,
+   "longTaskMaxMs": 0,
+   "longTaskSumMs": 0,
+   "gaps100": 0,
+   "worstGapMs": 34
+  },
+  {
+   "section": "P08",
+   "fps": 57.9,
+   "medianFps": 59.9,
+   "seconds": 3.7,
+   "longTasks": 0,
+   "longTaskMaxMs": 0,
+   "longTaskSumMs": 0,
+   "gaps100": 0,
+   "worstGapMs": 34
+  },
+  {
+   "section": "P09",
+   "fps": 58.2,
+   "medianFps": 59.9,
+   "seconds": 3.4,
+   "longTasks": 0,
+   "longTaskMaxMs": 0,
+   "longTaskSumMs": 0,
+   "gaps100": 0,
+   "worstGapMs": 34
+  },
+  {
+   "section": "P10",
+   "fps": 56.9,
+   "medianFps": 59.9,
+   "seconds": 3.6,
+   "longTasks": 0,
+   "longTaskMaxMs": 0,
+   "longTaskSumMs": 0,
+   "gaps100": 0,
+   "worstGapMs": 34
+  },
+  {
+   "section": "P11",
+   "fps": 57.4,
+   "medianFps": 59.9,
+   "seconds": 3.9,
+   "longTasks": 0,
+   "longTaskMaxMs": 0,
+   "longTaskSumMs": 0,
+   "gaps100": 0,
+   "worstGapMs": 50
+  },
+  {
+   "section": "P12",
+   "fps": 58.2,
+   "medianFps": 59.9,
+   "seconds": 4.8,
+   "longTasks": 1,
+   "longTaskMaxMs": 52,
+   "longTaskSumMs": 52,
+   "gaps100": 0,
+   "worstGapMs": 51
+  }
+ ]
+}

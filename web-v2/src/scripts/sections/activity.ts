@@ -60,7 +60,10 @@ function measure(mobile: boolean) {
   root.style.setProperty('--cw', `${L.cw.toFixed(1)}px`);
   root.style.setProperty('--ch', `${L.ch.toFixed(1)}px`);
   if (el.orbit) {
-    el.orbit.style.width = el.orbit.style.height = `${(2 * L.R).toFixed(1)}px`;
+    // D-195: the orbit does not move (D-142); its place is set here once per size, not per frame
+    el.orbit.style.setProperty('--o-top', `${L.yc.toFixed(1)}px`);
+    el.orbit.style.setProperty('--o-left', `${(L.cx - L.R).toFixed(1)}px`);
+    el.orbit.style.setProperty('--o-d', `${(2 * L.R).toFixed(1)}px`);
   }
 }
 
@@ -148,10 +151,7 @@ export const activity: SectionMotion = {
     const p = u < 0 ? -1.6 * (1 - seg(x, 0.62, 1)) : arcP(u);
     const enter = seg(x, 0.62, 0.92);
     const cy = L.yc + L.R + down;
-    if (el.orbit) {
-      el.orbit.style.transform = `translate3d(${(L.cx - L.R).toFixed(1)}px, ${(cy - L.R).toFixed(1)}px, 0)`;
-      setO(el.orbit, seg(x, 0.7, 1) * uiOut);
-    }
+    if (el.orbit) setO(el.orbit, seg(x, 0.7, 1) * uiOut);
 
     cards.forEach((c, k) => {
       const d = k - p;

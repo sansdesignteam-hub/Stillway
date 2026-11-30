@@ -43,6 +43,15 @@ if (typeof window !== 'undefined') {
   document.fonts?.ready.then(again);
 }
 
+const vars = new WeakMap<HTMLElement, Record<string, string>>();
+function setVar(e: HTMLElement, name: string, v: string) {
+  let m = vars.get(e);
+  if (!m) vars.set(e, (m = {}));
+  if (m[name] === v) return;
+  m[name] = v;
+  e.style.setProperty(name, v);
+}
+
 export const features: SectionMotion = {
   init(r) {
     const all = (s: string) => [...r.querySelectorAll<HTMLElement>(s)];
@@ -92,13 +101,14 @@ export const features: SectionMotion = {
     const red = clamp01(c - 2);
     const lit = [1 - seg(c, 0.3, 1), seg(c, 0.3, 1), seg(c, 1.3, 2)].map((v) => v * (1 - red));
     const floor = lerp(0.4, 0.35, red);
+    // D-195: written only when the value changes (they were set again in every frame, also at rest)
     legs.forEach((l, i) => {
-      l.style.setProperty('--on', (floor + (1 - floor) * lit[i]).toFixed(3));
-      l.style.setProperty('--glow', lit[i].toFixed(3));
+      setVar(l, '--on', (floor + (1 - floor) * lit[i]).toFixed(3));
+      setVar(l, '--glow', lit[i].toFixed(3));
     });
     // the note: the short line in state 3, the long one in state 4
     put(el.offwrap, { o: seg(u, 1.6, 1.9) }, ctx);
-    el.offwrap?.style.setProperty('--glow', red.toFixed(3));
+    if (el.offwrap) setVar(el.offwrap, '--glow', red.toFixed(3));
     put(offs[0], { o: 1 - seg(u, 2.4, 2.58) }, ctx);
     put(offs[1], { o: seg(u, 2.6, 2.85) }, ctx);
     // the light comes with the Night ground and leaves before the Paper sweeps in (08 → 09)

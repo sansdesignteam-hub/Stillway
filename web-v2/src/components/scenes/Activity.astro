@@ -119,13 +119,29 @@ const digits = Array.from({ length: 20 }, (_, i) => i % 10); // 0–9 twice: a d
     inset: 0;
   }
   /* the orbit: Figma "Orbit", white 14%, 1 px */
+  /* D-195: the circle is far larger than the screen (1720 px across on a 390 px phone) and only its
+     top arc shows. As one element with will-change it was a composited layer of its full size: about
+     5160 × 5160 device pixels (≈ 100 MB) on a 3× phone, for a 1 px line. The element is now only the
+     part of the screen the arc can reach (from the circle's top to the bottom, clipped), and the
+     circle is drawn inside it at the same place and size; activity.ts sets --o-top, --o-left, --o-d. */
   .act__orbit {
     position: absolute;
     left: 0;
+    right: 0;
+    top: var(--o-top, 0px);
+    bottom: 0;
+    overflow: hidden;
+    will-change: opacity;
+  }
+  .act__orbit::before {
+    content: '';
+    position: absolute;
+    left: var(--o-left, 0px);
     top: 0;
+    width: var(--o-d, 0px);
+    height: var(--o-d, 0px);
     border: 1px solid color-mix(in srgb, var(--white) 14%, transparent);
     border-radius: 50%;
-    will-change: transform;
   }
   .act__card {
     position: absolute;
