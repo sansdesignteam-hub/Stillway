@@ -1,5 +1,5 @@
 {
-  "id": "D-186 S01 plate on the new 3840 x 2400 photo + invisible pedestal proxy (supersedes the D-181 3632 x 2072 plate)",
+  "id": "D-194 S01 plate on Hero_BG_Stillway_Desk_Lamp_3840x2400 + invisible pedestal proxy (supersedes the D-186 plate; camera, pedestal and ring pose unchanged)",
   "units": "metres, three.js Y-up (glTF). Pedestal origin = centre of its bottom face, on the desk plane y = 0.",
   "pedestal": {
     "glb": "s01-pedestal.glb",
@@ -47,7 +47,7 @@
         2547,
         2159
       ],
-      "mismatch_pixels": 490,
+      "mismatch_pixels": 483,
       "mismatch_band_max_px_at_frame": 1,
       "mismatch_band_max_px_at_1920": 0.5,
       "bbox_delta_px_at_1920": [
@@ -64,7 +64,7 @@
     "glb": "stillway-ring-v2-silver-polished_web.glb",
     "position": [
       0.001,
-      0.019662,
+      0.019663,
       -0.0013
     ],
     "quaternion": [
@@ -97,7 +97,7 @@
     "filmOffset_or_viewOffset": {
       "shift_x_fraction_of_width": 3.5e-05,
       "shift_y_fraction_of_width": 0.147901,
-      "note": "D-186: position and lookAt are unchanged from D-179/D-181. Only the intrinsics changed with the new 16:10 photo: heroBg.cam = {frameW 3840, frameH 2400, focalPx 8180.18 (= lens/36 x frameW), shiftY 0.147901}; shift_x (0.000035 of the width) is negligible, 0.14 px at 3840."
+      "note": "D-194: unchanged from D-186 (the Desk_Lamp photo has the same frame and its desk tilt agrees with this camera within the reading error). D-186: position and lookAt are unchanged from D-179/D-181. Only the intrinsics changed with the 16:10 photo: heroBg.cam = {frameW 3840, frameH 2400, focalPx 8180.18 (= lens/36 x frameW), shiftY 0.147901}; shift_x (0.000035 of the width) is negligible, 0.14 px at 3840."
     },
     "plate": {
       "file": "plate/plate-s01-3840.png",
@@ -111,16 +111,27 @@
         0.736641
       ],
       "pixel_aspect_x": 1.0,
-      "note": "D-186, new native photo (3840 x 2400, square pixels). u = pp_u + f*x_c/-z_c, v = pp_v - f*(3840/2400)*y_c/-z_c with f = focal_fraction_of_width. Lens and shift were derived from the D-181 camera (70 mm, shiftY 0.135 on the 3632 x 2072 plate) so that the web rest frame (object-fit cover x zoomFrom 1.14 about heroBg.anchor (0.503, 0.8), 16:10 viewport) is the same pinhole image as before: pedestal and ring keep their Figma size and position on screen. heroBg.anchor, zoomFrom and subjectOrigin can stay; v1Ratio becomes 3840/2400."
+      "note": "D-186 numbers, kept for the D-194 photo (3840 x 2400, square pixels). u = pp_u + f*x_c/-z_c, v = pp_v - f*(3840/2400)*y_c/-z_c with f = focal_fraction_of_width. Lens and shift were derived from the D-181 camera (70 mm, shiftY 0.135 on the 3632 x 2072 plate) so that the web rest frame (object-fit cover x zoomFrom 1.14 about heroBg.anchor (0.503, 0.8), 16:10 viewport) is the same pinhole image as before: pedestal and ring keep their Figma size and position on screen. heroBg.anchor, zoomFrom and subjectOrigin can stay; v1Ratio becomes 3840/2400."
     },
     "calibration": {
-      "method": "the new photo is a new image of the scene (no feature matches with the 3632 plate), so it was calibrated on its own geometry: desk-plane tilt from two pairs of orthogonal edges lying on the desk (weak perspective: sin^2(depression) = tan(a1) * tan(a2)).",
+      "method": "D-194: the Desk_Lamp photo is again a new image of the scene (SIFT against the D-186 photo: 5 inliers of 82 matches), so it was calibrated on its own geometry, like D-186: desk-plane tilt from two pairs of orthogonal edges lying on the desk (weak perspective: sin^2(depression) = tan(a1) * tan(a2)).",
       "measured_depression_deg": {
-        "laptop_edges_at_v_0.65": 17.5,
-        "book_edges_at_v_0.55": 17.0
+        "laptop_edges_at_v_0.65": 16.7,
+        "book_edges_at_v_0.56": 15.1,
+        "edge_angles_deg": {
+          "laptop_key_rows": 8.3,
+          "laptop_side": -29.5,
+          "book_long": -15.5,
+          "book_short": 13.7
+        },
+        "d186_photo": {
+          "laptop_edges_at_v_0.65": 17.5,
+          "book_edges_at_v_0.55": 17.0
+        }
       },
+      "decision": "both readings are ~0.8 deg flatter than the camera, inside the +-2 deg reading error: pose, lens and shift are kept, so the pedestal, the ring and the proxy do not move on screen.",
       "camera_depression_deg": {
-        "at_v_0.55": 15.9,
+        "at_v_0.56": 16.0,
         "at_v_0.65": 17.5,
         "at_pedestal_v_0.80": 20.1
       },
@@ -128,27 +139,33 @@
       "desk_grain_slope_in_image_deg": 2.0,
       "lamp_blender_mm": {
         "base_on_desk": [
-          69,
-          73,
+          78,
+          72,
           0
         ],
         "shade_opening_centre": [
-          67,
-          73.5,
+          76,
+          72,
           34
+        ],
+        "in_d186_photo_base": [
+          69,
+          73,
+          0
         ],
         "in_old_3632_plate_base": [
           74,
           76,
           0
         ],
+        "how": "D-194: lamp body edge (+248 px), shade end (+238 px) and the lamp's desk shadow (+257 px) against the D-186 photo, no vertical move; the lamp centre is now just outside the right frame edge (u ~ 0.983).",
         "note": "rays of this camera through the lamp base and shade rim. The scene is at pedestal scale (the ring is deliberately larger than the photo's objects), so these are the lamp's coordinates in the pedestal's space, not real millimetres."
       },
       "limits": "edges read with a line-segment detector on an AI-made photo: +-2 deg. The keyboard rows do not converge measurably, the book edges converge toward a horizon near v = -0.2; the camera's horizon is at the value above. Good at the pedestal, not a full reconstruction of the photo's lens."
     },
     "frame": "photo/plate frame, shown object-fit: cover, centred (16:10; a 16:9 viewport crops top and bottom)",
     "check_points": {
-      "note": "D-186 values. world points (three.js Y-up, metres, pedestal space) and where they fall in the plate (u right, v down, fractions of the frame). Use them to assert the web camera.",
+      "note": "D-186 values, unchanged in D-194. world points (three.js Y-up, metres, pedestal space) and where they fall in the plate (u right, v down, fractions of the frame). Use them to assert the web camera.",
       "three_m": {
         "origin_bottom_centre": [
           0.0,
@@ -240,9 +257,9 @@
     "key": {
       "type": "DirectionalLight",
       "position": [
-        0.185,
+        0.194,
         0.25,
-        -0.117
+        -0.116
       ],
       "target": [
         0.0,
@@ -250,15 +267,15 @@
         -0.0
       ],
       "direction_unit": [
-        -0.5618,
-        -0.7471,
-        0.3553
+        -0.5807,
+        -0.7364,
+        0.3472
       ],
-      "elevation_deg": 48.3,
+      "elevation_deg": 47.4,
       "color": "#FFB370",
       "intensity": 3.0,
       "castShadow": true,
-      "convention": "three.js Y-up metres in pedestal space (= Blender (x, y, z) -> (x, z, -y)). D-186: the key follows the lamp of the new photo (lamp base 5 mm left and 3 mm nearer than in the 3632 plate): Blender key at (0.185, 0.117, 0.250) m aimed at (0, 0, 0.004), was (0.190, 0.120, 0.250). Light travels (-0.562, -0.747, +0.355): left, down, toward the camera (+Z), so the ring shadow on the top runs LEFT-FRONT and is ~0.9 x the casting height long (elevation 48.3 deg). The direction moved 0.7 deg from D-180's (-0.5702, -0.7383, 0.3602).",
+      "convention": "three.js Y-up metres in pedestal space (= Blender (x, y, z) -> (x, z, -y)). D-194: the key follows the lamp of the Desk_Lamp photo (lamp base 9 mm further right and 1 mm nearer than in the D-186 photo): Blender key at (0.194, 0.116, 0.250) m aimed at (0, 0, 0.004), was (0.185, 0.117, 0.250) in D-186. Light travels (-0.581, -0.736, +0.347): left, down, toward the camera (+Z), so the ring shadow on the top runs LEFT-FRONT and is ~0.9 x the casting height long (elevation 47.4 deg). The direction moved 1.3 deg from D-186's (-0.5618, -0.7471, 0.3553).",
       "shadow": {
         "type": "VSMShadowMap",
         "mapSize": 2048,
@@ -267,15 +284,15 @@
         "blurSamples": 16,
         "bias": -0.0001,
         "normalBias": 0.0003,
-        "note": "Cycles area light D55 mm at 329 mm = 9.5 deg penumbra cone: contact-hard at the ring's touch point, ~3-4 mm soft at the shadow tip. With VSM (uniform blur) keep the blur small (~0.5 mm = 6 texels at 2048 over +-0.045 m) so the shadow stays clearly defined, as the user asked; do not raise radius to fake the tip softness."
+        "note": "Cycles area light D55 mm at 334 mm = 9.4 deg penumbra cone: contact-hard at the ring's touch point, ~3-4 mm soft at the shadow tip. With VSM (uniform blur) keep the blur small (~0.5 mm = 6 texels at 2048 over +-0.045 m) so the shadow stays clearly defined, as the user asked; do not raise radius to fake the tip softness."
       },
-      "plate_note": "the plate was lit with this same key (Cycles area disk D55 mm at Blender (0.185, 0.117, 0.250) m), so the live ring shadow continues the baked pedestal shadow: same direction, same 9.5 deg penumbra cone.",
+      "plate_note": "the plate was lit with this same key (Cycles area disk D55 mm at Blender (0.194, 0.116, 0.250) m), so the live ring shadow continues the baked pedestal shadow: same direction, same 9.4 deg penumbra cone.",
       "plate_color_linear_rgb": [
         1.0,
-        0.6,
-        0.3
+        0.66,
+        0.38
       ],
-      "plate_color_note": "D-186, plate only: the Cycles key and spill are warmer than D-181 (key 1, 0.70, 0.44 -> 1, 0.60, 0.30) because the new desk is more orange; `color` above is the web's live value and is not changed here."
+      "plate_color_note": "D-194, plate only: the Cycles key and spill are less orange than in D-186 (key 1, 0.60, 0.30 -> 1, 0.66, 0.38; spill 1, 0.52, 0.22 -> 1, 0.58, 0.30) because the desk around the pedestal is less orange (164, 107, 68; was 185, 108, 48). `color` above is the web's live value and is not changed here; the same shift applied to it would be about #FFC07E (proposal for the Developer, untested)."
     },
     "fill": {
       "type": "HemisphereLight",
@@ -287,11 +304,11 @@
     "pedestal_envMapIntensity": 0.25,
     "environment": "env/v2-env-paper.exr tinted warm (#FFB87A multiply), intensity ~0.28 for ring reflections",
     "spill": {
-      "type": "plate-only lamp spill (Cycles area DISK). Baked into the plate; on the web model it analytically, do not light the ring with it. D-186: moved with the lamp of the new photo, Blender (125, 50, 58) -> (120, 47, 58) mm.",
+      "type": "plate-only lamp spill (Cycles area DISK). Baked into the plate; on the web model it analytically, do not light the ring with it. D-194: moved with the lamp of the Desk_Lamp photo, Blender (120, 47, 58) -> (129, 46, 58) mm, power 0.45 -> 0.36 W, colour less orange.",
       "position": [
-        0.12,
+        0.129,
         0.058,
-        -0.047
+        -0.046
       ],
       "target": [
         0.0,
@@ -299,32 +316,32 @@
         -0.0
       ],
       "direction_unit": [
-        -0.8588,
-        -0.3865,
-        0.3364
+        -0.8763,
+        -0.3668,
+        0.3125
       ],
-      "elevation_deg": 22.7,
-      "azimuth_note": "light travels left (-X), down (-Y) and toward the camera (+Z): the pedestal's spill shadow falls LEFT-FRONT, 2.4 x the casting height long",
-      "distance_to_target_m": 0.13973,
+      "elevation_deg": 21.5,
+      "azimuth_note": "light travels left (-X), down (-Y) and toward the camera (+Z): the pedestal's spill shadow falls LEFT-FRONT, 2.5 x the casting height long",
+      "distance_to_target_m": 0.14722,
       "disk_diameter_m": 0.06,
-      "penumbra_cone_deg": 24.2,
+      "penumbra_cone_deg": 23.0,
       "color_linear_rgb": [
         1.0,
-        0.52,
-        0.22
+        0.58,
+        0.3
       ],
-      "color_hex_same_convention_as_key": "#FF8538",
+      "color_hex_same_convention_as_key": "#FF944C",
       "color_note": "Blender linear RGB. The hex writes those linear values as bytes, exactly as lights.key.color (#FFB370) does for the key's Blender linear (1, 0.70, 0.44); if you need true linear in three.js use color.setRGB(r, g, b, THREE.LinearSRGBColorSpace) with color_linear_rgb.",
-      "blender_power_W": 0.45,
+      "blender_power_W": 0.36,
       "key_blender_power_W_in_plate": 1.0,
       "intensity_relative_to_key": {
-        "facing_the_light_at_target": 2.499,
-        "on_horizontal_top_at_target": 1.293,
-        "as_three_intensity_if_key_is_3.0": 7.497,
-        "falloff": "inverse square from `position` (a near lamp, 140 mm away): irradiance at point p = facing value x (distance_to_target / |p - position|)^2 x cos(incidence). That falloff is what makes the right half of the top brighter than the left."
+        "facing_the_light_at_target": 1.854,
+        "on_horizontal_top_at_target": 0.923,
+        "as_three_intensity_if_key_is_3.0": 5.562,
+        "falloff": "inverse square from `position` (a near lamp, 147 mm away): irradiance at point p = facing value x (distance_to_target / |p - position|)^2 x cos(incidence). That falloff is what makes the right half of the top brighter than the left."
       },
       "linking": "illuminates pedestal + desk only; only the pedestal blocks it. The ring neither receives it nor casts a shadow from it.",
-      "convention": "three.js Y-up metres in desk space (the space of lights.key; pedestal.position is given in it too) = Blender (x, y, z) -> (x, z, -y). Blender lamp at (120.0, 47.0, 58.0) mm aimed at (0, 0, 4) mm."
+      "convention": "three.js Y-up metres in desk space (the space of lights.key; pedestal.position is given in it too) = Blender (x, y, z) -> (x, z, -y). Blender lamp at (129.0, 46.0, 58.0) mm aimed at (0, 0, 4) mm."
     }
   },
   "desk": {
@@ -372,7 +389,7 @@
       "desk_multiply": "plate/layer-desk-multiply-3840.png",
       "note": "desktop frame. plate = pedestal_rgba over (photo x desk_multiply). The multiply PNG is clamped at 1 (the few % of warm bounce next to the lit side exist only in the plates, which are composited in linear light)."
     },
-    "source_photo": "design/assets/v2/s01/Hero_BG_Stillway_New_3840x2400.avif (3840 x 2400, native; decoded to sRGB PNG with sips)",
+    "source_photo": "design/assets/v2/s01/Hero_BG_Stillway_Desk_Lamp_3840x2400.webp (D-194; 3840 x 2400, native; decoded to sRGB PNG with sips). Replaces Hero_BG_Stillway_New_3840x2400.avif (D-186).",
     "identity": "still == plate with ring-overlay composited source-over in sRGB (pixel-exact up to 8-bit rounding), so poster = plate + overlay.",
     "ring_shadow_in_overlay": "colour #2A1608 (the web catcher colour), straight alpha chosen so plate*(1-a) + c*a has the luminance of the exact Cycles render with the ring shadow, on the desk AND on the pedestal top/lip/front.",
     "contact_occlusion": "D-181c: the still and both ring overlays carry a dark, tight contact occlusion under the touching band (Cycles AO pass, reach 12.0 mm, with / without the ring; gamma 2.8, floor 0.1). It is part of the overlay's shadow alpha, not of the plate."

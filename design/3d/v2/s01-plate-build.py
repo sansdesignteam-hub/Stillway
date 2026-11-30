@@ -33,6 +33,17 @@ the old one. Calibration, from the photo itself:
     the D-181b plate did (the Figma fit): lens 70 -> 76.689 mm, shift_y 0.135 -> 0.147901 of the width.
   * lamp: base on the desk at Blender (69, 73) mm, shade opening ~34 mm up (rays of this camera); in the old
     plate it was at (74, 76). KEY and SPILL are moved by that displacement (see LAMP_SHIFT).
+
+D-194: the background is Hero_BG_Stillway_Desk_Lamp_3840x2400.webp, again a NEW image of the scene (SIFT: 5 inliers
+of 82 matches against the D-186 photo, no registration). Same frame size, so the same procedure:
+  * desk tilt, same edge pairs: laptop key rows +8.3 deg / side -29.5 deg -> 16.7 deg at v ~ 0.65 (camera 17.5);
+    books 15.5 / 13.7 deg -> 15.1 deg at v ~ 0.56 (camera 16.0). Both ~0.8 deg flatter than the camera, inside the
+    +-2 deg reading error, so pose, lens and shift are KEPT: pedestal, ring and proxy stay where they are on screen.
+  * lamp: body edge, shade end and the lamp's desk shadow all sit 248 +- 10 px further right (no vertical move):
+    base at Blender (78, 72) mm, was (69, 73). KEY and SPILL follow (LAMP_SHIFT 4, -4 from the D-179 positions).
+  * tone: the desk around the pedestal is less orange (164, 107, 68; was 185, 108, 48) at about the same luma, the
+    lamp streak right of the pedestal is ~35 % dimmer in linear light and 240 px further right. Lights are less
+    orange, the spill is weaker, the env lower, and the pedestal's shaded faces lose more chroma (PED_DESAT).
 """
 import bpy, bmesh, math, os, sys, json, importlib.util
 import numpy as np
@@ -47,9 +58,10 @@ OUT = V2 + "/plate"
 REN = V2 + "/renders/s01-plate"
 PASS = REN + "/passes"
 ASSETS = next(p for p in (ped.WT + "/design/assets/v2/s01", "/Users/zaimmaulana/Orca/projects/Smart Ring/design/assets/v2/s01")
-              if os.path.exists(p + "/Hero_BG_Stillway_New_3840x2400.avif"))
-PHOTO_SRC = ASSETS + "/Hero_BG_Stillway_New_3840x2400.avif"
-PHOTO = PASS + "/photo-3840.png"                    # Blender does not read AVIF: decoded once with sips (sRGB, lossless PNG)
+              if os.path.exists(p + "/hero-text-layout-ref.png"))
+# D-194: the hero photo is Hero_BG_Stillway_Desk_Lamp_3840x2400.webp (replaces D-186's Hero_BG_Stillway_New_3840x2400.avif)
+PHOTO_SRC = next(p for p in (ped.WT + "/design/assets/v2/s01", ASSETS) if os.path.exists(p + "/Hero_BG_Stillway_Desk_Lamp_3840x2400.webp")) + "/Hero_BG_Stillway_Desk_Lamp_3840x2400.webp"
+PHOTO = PASS + "/photo-d194-3840.png"               # decoded once with sips (sRGB, lossless PNG)
 if not os.path.exists(PHOTO):
     import subprocess
     os.makedirs(PASS, exist_ok=True)
@@ -66,12 +78,12 @@ BORDER = tuple(float(v) for v in os.environ.get("PLATE_BORDER", "0.16,0.84,0.0,0
 MM = ped.MM
 W, D, H = ped.W, ped.D, ped.H
 OAK_TILE_MM = float(os.environ.get("OAK_TILE", "150"))
-DESK_RGB = tuple(int(v) for v in os.environ.get("DESK_RGB", "179,104,48").split(","))   # D-186: 0.9 x the new photo's mean around the pedestal (198, 116, 53); was (168, 112, 64)
+DESK_RGB = tuple(int(v) for v in os.environ.get("DESK_RGB", "148,96,61").split(","))   # D-194: 0.9 x the photo's mean around the pedestal (164, 107, 68); D-186 had (179, 104, 48)
 P_LOOK = os.environ.get("P_LOOK", "AgX - Medium High Contrast")
 P_EXPOSURE = float(os.environ.get("P_EXPOSURE", "0.0"))
 KEY_POWER = float(os.environ.get("KEY_POWER", "1.0"))   # plate passes
 KEY_POWER_RING = 1.1                                    # D-179 poster value
-ENV_STRENGTH = float(os.environ.get("ENV_STRENGTH", "0.10"))   # plate passes; the ring pass keeps the D-179 poster value
+ENV_STRENGTH = float(os.environ.get("ENV_STRENGTH", "0.09"))   # plate passes; the ring pass keeps the D-179 poster value
 ENV_STRENGTH_RING = 0.28
 # phones (Developer, D-181): ring + pedestal as a 2D transform of the frame about O
 MOB_K, MOB_DY, MOB_O = 0.62, -0.14, (0.5, 0.86)
@@ -108,16 +120,17 @@ MOB_LENS = CAM["lens"] * MOB_K
 MOB_SHIFT = ((0.5 - MOB_O[0]) * (1 - MOB_K) + MOB_K * CAM["shift"][0],
              ((MOB_O[1] - 0.5) * (1 - MOB_K) + MOB_DY) / _A + MOB_K * CAM["shift"][1])
 BORDER_M = (0.26, 0.74, 0.03, 0.70)
-# D-186: the lamp of the new photo stands at Blender (69, 73) mm on the desk; in the 3632 plate it stood at (74, 76).
-# Both lights follow it by that displacement (their direction at the pedestal changes by < 2 deg).
-LAMP_SHIFT = tuple(float(v) for v in os.environ.get("LAMP_SHIFT", "-5,-3").split(","))
+# D-186: the lamp of that photo stood at Blender (69, 73) mm on the desk; in the 3632 plate it stood at (74, 76).
+# D-194: in the Desk_Lamp photo it stands at (78, 72): 9 mm further right, 1 mm nearer. Both lights follow the lamp
+# by its displacement from the 3632 plate (their direction at the pedestal changes by < 2 deg).
+LAMP_SHIFT = tuple(float(v) for v in os.environ.get("LAMP_SHIFT", "4,-4").split(","))
 KEY = dict(ped.KEY, pos=tuple(float(v) for v in os.environ["KEY_POS"].split(",")) if os.environ.get("KEY_POS") else
            (ped.KEY["pos"][0] + LAMP_SHIFT[0], ped.KEY["pos"][1] + LAMP_SHIFT[1], ped.KEY["pos"][2]))
 SPILL = dict(pos=tuple(float(v) for v in os.environ["SPILL_POS"].split(",")) if os.environ.get("SPILL_POS") else
              (125 + LAMP_SHIFT[0], 50 + LAMP_SHIFT[1], 58.0), size=float(os.environ.get("SPILL_SIZE", "60")),
-             power=float(os.environ.get("SPILL_POWER", "0.45")),
-             color=tuple(float(v) for v in os.environ.get("SPILL_COLOR", "1.0,0.52,0.22").split(",")))
-KEY["color"] = tuple(float(v) for v in os.environ.get("KEY_COLOR", "1.0,0.60,0.30").split(","))   # D-186: warmer, the new desk is more orange (was 1, 0.70, 0.44 / spill 1, 0.62, 0.34)
+             power=float(os.environ.get("SPILL_POWER", "0.36")),     # D-194: 0.45 -> 0.36, the lamp streak next to the pedestal is dimmer
+             color=tuple(float(v) for v in os.environ.get("SPILL_COLOR", "1.0,0.58,0.30").split(",")))
+KEY["color"] = tuple(float(v) for v in os.environ.get("KEY_COLOR", "1.0,0.66,0.38").split(","))   # D-194: less orange with the new desk (D-186: key 1, 0.60, 0.30 / spill 1, 0.52, 0.22)
 
 
 # ---------------------------------------------------------------- scene
@@ -640,9 +653,11 @@ def hstack(*imgs, gap=12):
 # the sharpest band, v 0.69-0.76): extra Gaussian sigma 1.5 px at v 0.80 and 2.4 px at v 0.88-0.90 (3840 frame). The
 # pedestal's back stands at the desk depth of v 0.80 and its front at v 0.895, so its layers are blurred by a sigma that
 # runs from DOF[0] at its top row to DOF[1] at its bottom row. The ring is not blurred (it is the live ring's poster).
-DOF = tuple(float(v) for v in os.environ.get("DOF", "1.5,2.4").split(","))
+# D-194: the Desk_Lamp photo is softer at the pedestal's depth: against the same reference (the D-186 photo's sharpest
+# band) its grain needs +0.4 px at v 0.80 and +0.6 px at v 0.89, focus plane still at v ~0.72 -> 1.9 / 3.0 (was 1.5 / 2.4).
+DOF = tuple(float(v) for v in os.environ.get("DOF", "1.9,3.0").split(","))
 DOF_V = (0.718, 0.900)
-PED_DESAT = float(os.environ.get("PED_DESAT", "0.25"))   # chroma taken out of the pedestal's darks (front face): photo oak in shade has G/R ~0.5, B/R ~0.2
+PED_DESAT = float(os.environ.get("PED_DESAT", "0.45"))   # chroma taken out of the pedestal's darks (front face): photo oak in shade has G/R ~0.5, B/R ~0.2
 
 
 def defocus(arr, sig):
@@ -827,19 +842,22 @@ def pose_camera():
             "fov_vertical_deg_at_%dx%d" % (FW, FH): round(math.degrees(2 * math.atan(36.0 / 2 * (FH / FW) / C["lens"])), 3),
             "lens_mm_36mm_sensor": round(C["lens"], 4),
             "filmOffset_or_viewOffset": {"shift_x_fraction_of_width": round(C["shift"][0], 6), "shift_y_fraction_of_width": round(C["shift"][1], 6),
-                                         "note": "D-186: position and lookAt are unchanged from D-179/D-181. Only the intrinsics changed with the new 16:10 photo: heroBg.cam = {frameW %d, frameH %d, focalPx %.2f (= lens/36 x frameW), shiftY %.6f}; shift_x (%.6f of the width) is negligible, 0.14 px at 3840." % (FW, FH, f * FW, C["shift"][1], C["shift"][0])},
+                                         "note": "D-194: unchanged from D-186 (the Desk_Lamp photo has the same frame and its desk tilt agrees with this camera within the reading error). D-186: position and lookAt are unchanged from D-179/D-181. Only the intrinsics changed with the 16:10 photo: heroBg.cam = {frameW %d, frameH %d, focalPx %.2f (= lens/36 x frameW), shiftY %.6f}; shift_x (%.6f of the width) is negligible, 0.14 px at 3840." % (FW, FH, f * FW, C["shift"][1], C["shift"][0])},
             "plate": {"file": "plate/plate-s01-3840.png", "size_px": [FW, FH],
                       "focal_fraction_of_width": round(f, 6),
                       "principal_point_fraction": [round(ppu, 6), round(ppv, 6)],
                       "pixel_aspect_x": 1.0,
-                      "note": "D-186, new native photo (3840 x 2400, square pixels). u = pp_u + f*x_c/-z_c, v = pp_v - f*(3840/2400)*y_c/-z_c with f = focal_fraction_of_width. Lens and shift were derived from the D-181 camera (70 mm, shiftY 0.135 on the 3632 x 2072 plate) so that the web rest frame (object-fit cover x zoomFrom 1.14 about heroBg.anchor (0.503, 0.8), 16:10 viewport) is the same pinhole image as before: pedestal and ring keep their Figma size and position on screen. heroBg.anchor, zoomFrom and subjectOrigin can stay; v1Ratio becomes 3840/2400."},
+                      "note": "D-186 numbers, kept for the D-194 photo (3840 x 2400, square pixels). u = pp_u + f*x_c/-z_c, v = pp_v - f*(3840/2400)*y_c/-z_c with f = focal_fraction_of_width. Lens and shift were derived from the D-181 camera (70 mm, shiftY 0.135 on the 3632 x 2072 plate) so that the web rest frame (object-fit cover x zoomFrom 1.14 about heroBg.anchor (0.503, 0.8), 16:10 viewport) is the same pinhole image as before: pedestal and ring keep their Figma size and position on screen. heroBg.anchor, zoomFrom and subjectOrigin can stay; v1Ratio becomes 3840/2400."},
             "calibration": {
-                "method": "the new photo is a new image of the scene (no feature matches with the 3632 plate), so it was calibrated on its own geometry: desk-plane tilt from two pairs of orthogonal edges lying on the desk (weak perspective: sin^2(depression) = tan(a1) * tan(a2)).",
-                "measured_depression_deg": {"laptop_edges_at_v_0.65": 17.5, "book_edges_at_v_0.55": 17.0},
-                "camera_depression_deg": {"at_v_0.55": dep(0.55), "at_v_0.65": dep(0.65), "at_pedestal_v_0.80": dep(0.80)},
+                "method": "D-194: the Desk_Lamp photo is again a new image of the scene (SIFT against the D-186 photo: 5 inliers of 82 matches), so it was calibrated on its own geometry, like D-186: desk-plane tilt from two pairs of orthogonal edges lying on the desk (weak perspective: sin^2(depression) = tan(a1) * tan(a2)).",
+                "measured_depression_deg": {"laptop_edges_at_v_0.65": 16.7, "book_edges_at_v_0.56": 15.1, "edge_angles_deg": {"laptop_key_rows": 8.3, "laptop_side": -29.5, "book_long": -15.5, "book_short": 13.7},
+                                            "d186_photo": {"laptop_edges_at_v_0.65": 17.5, "book_edges_at_v_0.55": 17.0}},
+                "decision": "both readings are ~0.8 deg flatter than the camera, inside the +-2 deg reading error: pose, lens and shift are kept, so the pedestal, the ring and the proxy do not move on screen.",
+                "camera_depression_deg": {"at_v_0.56": dep(0.56), "at_v_0.65": dep(0.65), "at_pedestal_v_0.80": dep(0.80)},
                 "horizon_v_fraction": round(ppv - f * (FW / FH) * math.tan(e), 4),
                 "desk_grain_slope_in_image_deg": 2.0,
-                "lamp_blender_mm": {"base_on_desk": [69, 73, 0], "shade_opening_centre": [67, 73.5, 34], "in_old_3632_plate_base": [74, 76, 0],
+                "lamp_blender_mm": {"base_on_desk": [78, 72, 0], "shade_opening_centre": [76, 72, 34], "in_d186_photo_base": [69, 73, 0], "in_old_3632_plate_base": [74, 76, 0],
+                                    "how": "D-194: lamp body edge (+248 px), shade end (+238 px) and the lamp's desk shadow (+257 px) against the D-186 photo, no vertical move; the lamp centre is now just outside the right frame edge (u ~ 0.983).",
                                     "note": "rays of this camera through the lamp base and shade rim. The scene is at pedestal scale (the ring is deliberately larger than the photo's objects), so these are the lamp's coordinates in the pedestal's space, not real millimetres."},
                 "limits": "edges read with a line-segment detector on an AI-made photo: +-2 deg. The keyboard rows do not converge measurably, the book edges converge toward a horizon near v = -0.2; the camera's horizon is at the value above. Good at the pedestal, not a full reconstruction of the photo's lens."},
             "frame": "photo/plate frame, shown object-fit: cover, centred (16:10; a 16:9 viewport crops top and bottom)"}
@@ -847,9 +865,9 @@ def pose_camera():
 
 def write_pose(report, chk):
     P = json.load(open(ped.POSE))
-    P["id"] = "D-186 S01 plate on the new 3840 x 2400 photo + invisible pedestal proxy (supersedes the D-181 3632 x 2072 plate)"
+    P["id"] = "D-194 S01 plate on Hero_BG_Stillway_Desk_Lamp_3840x2400 + invisible pedestal proxy (supersedes the D-186 plate; camera, pedestal and ring pose unchanged)"
     P["camera"] = pose_camera()
-    P["camera"]["check_points"] = {"note": "D-186 values. world points (three.js Y-up, metres, pedestal space) and where they fall in the plate (u right, v down, fractions of the frame). Use them to assert the web camera.",
+    P["camera"]["check_points"] = {"note": "D-186 values, unchanged in D-194. world points (three.js Y-up, metres, pedestal space) and where they fall in the plate (u right, v down, fractions of the frame). Use them to assert the web camera.",
                                    "three_m": chk["points_three_m"], "plate_fraction_uv": chk["points_plate_fraction_uv"]}
     pd = P["pedestal"]
     pd["size_mm"] = {"width_x": W, "depth_z": D, "height_y": H, "corner_radius": ped.R_CORNER,
@@ -884,7 +902,7 @@ def write_pose(report, chk):
                    "layers": {"pedestal_rgba": "plate/layer-pedestal-rgba-mobile-3840.png", "desk_multiply": "plate/layer-desk-multiply-mobile-3840.png"}},
         "layers": {"pedestal_rgba": "plate/layer-pedestal-rgba-3840.png", "desk_multiply": "plate/layer-desk-multiply-3840.png",
                    "note": "desktop frame. plate = pedestal_rgba over (photo x desk_multiply). The multiply PNG is clamped at 1 (the few % of warm bounce next to the lit side exist only in the plates, which are composited in linear light)."},
-        "source_photo": "design/assets/v2/s01/Hero_BG_Stillway_New_3840x2400.avif (3840 x 2400, native; decoded to sRGB PNG with sips)",
+        "source_photo": "design/assets/v2/s01/Hero_BG_Stillway_Desk_Lamp_3840x2400.webp (D-194; 3840 x 2400, native; decoded to sRGB PNG with sips). Replaces Hero_BG_Stillway_New_3840x2400.avif (D-186).",
         "identity": "still == plate with ring-overlay composited source-over in sRGB (pixel-exact up to 8-bit rounding), so poster = plate + overlay.",
         "ring_shadow_in_overlay": "colour #2A1608 (the web catcher colour), straight alpha chosen so plate*(1-a) + c*a has the luminance of the exact Cycles render with the ring shadow, on the desk AND on the pedestal top/lip/front."}
     P["desk"]["note"] = "transparent shadow catcher over the plate; receives the RING shadow only (the pedestal's own contact shadow, AO and bounce are in the plate)."
@@ -895,17 +913,17 @@ def write_pose(report, chk):
     K_["position"] = t3(kp); K_["target"] = t3(tg)
     K_["direction_unit"] = [round(c, 4) for c in t3(kd)]
     K_["elevation_deg"] = round(kel, 1)
-    K_["convention"] = "three.js Y-up metres in pedestal space (= Blender (x, y, z) -> (x, z, -y)). D-186: the key follows the lamp of the new photo (lamp base 5 mm left and 3 mm nearer than in the 3632 plate): Blender key at (%.3f, %.3f, %.3f) m aimed at (0, 0, 0.004), was (0.190, 0.120, 0.250). Light travels (%.3f, %.3f, %+.3f): left, down, toward the camera (+Z), so the ring shadow on the top runs LEFT-FRONT and is ~%.1f x the casting height long (elevation %.1f deg). The direction moved %.1f deg from D-180's (-0.5702, -0.7383, 0.3602)." % (
+    K_["convention"] = "three.js Y-up metres in pedestal space (= Blender (x, y, z) -> (x, z, -y)). D-194: the key follows the lamp of the Desk_Lamp photo (lamp base 9 mm further right and 1 mm nearer than in the D-186 photo): Blender key at (%.3f, %.3f, %.3f) m aimed at (0, 0, 0.004), was (0.185, 0.117, 0.250) in D-186. Light travels (%.3f, %.3f, %+.3f): left, down, toward the camera (+Z), so the ring shadow on the top runs LEFT-FRONT and is ~%.1f x the casting height long (elevation %.1f deg). The direction moved %.1f deg from D-186's (-0.5618, -0.7471, 0.3553)." % (
         kp.x, kp.y, kp.z, kd.x, kd.z, -kd.y, 1 / math.tan(math.radians(kel)), kel,
-        math.degrees(Vector((kd.x, kd.z, -kd.y)).angle(Vector((-0.5702, -0.7383, 0.3602)))))
+        math.degrees(Vector((kd.x, kd.z, -kd.y)).angle(Vector((-0.5618, -0.7471, 0.3553)))))
     K_["shadow"]["note"] = "Cycles area light D%d mm at %.0f mm = %.1f deg penumbra cone: contact-hard at the ring's touch point, ~3-4 mm soft at the shadow tip. With VSM (uniform blur) keep the blur small (~0.5 mm = 6 texels at 2048 over +-0.045 m) so the shadow stays clearly defined, as the user asked; do not raise radius to fake the tip softness." % (KEY["size"], dk / MM, kcone)
     K_["plate_color_linear_rgb"] = list(KEY["color"])
-    K_["plate_color_note"] = "D-186, plate only: the Cycles key and spill are warmer than D-181 (key 1, 0.70, 0.44 -> 1, 0.60, 0.30) because the new desk is more orange; `color` above is the web's live value and is not changed here."
+    K_["plate_color_note"] = "D-194, plate only: the Cycles key and spill are less orange than in D-186 (key 1, 0.60, 0.30 -> 1, 0.66, 0.38; spill 1, 0.52, 0.22 -> 1, 0.58, 0.30) because the desk around the pedestal is less orange (164, 107, 68; was 185, 108, 48). `color` above is the web's live value and is not changed here; the same shift applied to it would be about #FFC07E (proposal for the Developer, untested)."
     K_["plate_note"] = "the plate was lit with this same key (Cycles area disk D%d mm at Blender (%.3f, %.3f, %.3f) m), so the live ring shadow continues the baked pedestal shadow: same direction, same %.1f deg penumbra cone." % (KEY["size"], kp.x, kp.y, kp.z, kcone)
     hexs = lambda c: "#%02X%02X%02X" % tuple(round(x * 255) for x in c)
     rel = (SPILL["power"] / KEY_POWER) * (dk / ds) ** 2
     P["lights"]["spill"] = {
-        "type": "plate-only lamp spill (Cycles area DISK). Baked into the plate; on the web model it analytically, do not light the ring with it. D-186: moved with the lamp of the new photo, Blender (125, 50, 58) -> (%s) mm." % ", ".join("%g" % v for v in SPILL["pos"]),
+        "type": "plate-only lamp spill (Cycles area DISK). Baked into the plate; on the web model it analytically, do not light the ring with it. D-194: moved with the lamp of the Desk_Lamp photo, Blender (120, 47, 58) -> (%s) mm, power 0.45 -> 0.36 W, colour less orange." % ", ".join("%g" % v for v in SPILL["pos"]),
         "position": t3(sp), "target": t3(tg),
         "direction_unit": [round(c, 4) for c in t3((tg - sp).normalized())],
         "elevation_deg": round(math.degrees(math.asin((sp - tg).normalized().z)), 1),

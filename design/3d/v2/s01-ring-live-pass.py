@@ -5,6 +5,17 @@ Cycles render of the ring alone, lit like the web at rest: env = hero-env-warm.j
 cross-faded) with 25 % paper env, in CAMERA space (the web camera never turns); web rig (sun, hemisphere,
 fill, desk key); web band material; AgX, exposure 1.15. Then a monotonic luma curve maps the ring's
 p05/25/50/75/95 (web rest frame) to the live values; no per-channel gain (it turned the highlights blue).
+
+D-194 (photo Hero_BG_Stillway_Desk_Lamp): the ring is re-lit by the new photo instead of being re-targeted.
+  * env: env/hero-env-warm-d194.jpg, made here from the new plate (build_env) with the recipe measured on the
+    Developer's hero-env-warm.jpg against its source photo: 16:9 crop, 1024 x 576, blur sigma 3 px, chroma x 0.46,
+    then the same luma curve (darks kept, mids x ~1.23).
+  * web_desk_key follows the new key direction (pb.KEY) and takes the D-194 proposal colour #FFC07E (was #FFB370).
+  * grade: the FIXED D-182d curves (CURVE below, recovered from the D-186b passes), not new percentile targets. So
+    the poster ring changes exactly as the live ring will when the Developer swaps the env and the key; the
+    numbers it lands on are the new cross-fade targets.
+    Blender -b -P design/3d/v2/s01-ring-live-pass.py -- env       # after s01-plate-build.py -- all (needs the plate)
+    Blender -b -P design/3d/v2/s01-ring-live-pass.py              # ring pass + grade, then s01-plate-build.py -- comp
 """
 import bpy, os, math, importlib.util
 import numpy as np
@@ -14,9 +25,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("pb", HERE + "/s01-plate-build.py")
 pb = importlib.util.module_from_spec(spec); spec.loader.exec_module(pb)
 ped, PASS = pb.ped, pb.PASS
-WEB_PHOTO = HERE + "/env/hero-env-warm.jpg"
-if not os.path.exists(WEB_PHOTO):
-    WEB_PHOTO = os.path.join(HERE, "../../../../Developer/web-v2/public/env/hero-env-warm.jpg")
+WEB_PHOTO_D186 = HERE + "/env/hero-env-warm.jpg"
+WEB_PHOTO = os.environ.get("RING_ENV_PHOTO", HERE + "/env/hero-env-warm-d194.jpg")
+KEY_HEX = int(os.environ.get("RING_KEY_HEX", "ffc07e"), 16)
+# D-182d curves (luma 8-bit in -> out), recovered by re-running the D-182d grade on the D-186b raw passes
+CURVE = {"": ([0, 22.934, 40.919, 63.323, 148.149, 204.312, 255], [0, 26.834, 46.683, 65.635, 146.104, 193.951, 255]),
+         "m": ([0, 22.969, 40.978, 63.532, 148.266, 203.806, 255], [0, 26.837, 46.707, 66.650, 145.033, 194.751, 255])}
 # D-182d: live ring at rest, neutral sway (Developer d182c-poster README): 1440 23/45/64/142/188,
 # 375 23/45/65/142/188. The Developer's mask reads the f59c740 poster a few levels lower than stats() here
 # (28/48/98/151/236 vs 33/50/100/155/245; 375 29/48/98/153/225 vs 33/50/100/156/240), so the targets below
@@ -69,6 +83,7 @@ def web_env(R):
 
 
 DARK_TINT = np.array([1.17, 0.98, 0.85], np.float32)
+LUMA = np.array([0.2126, 0.7152, 0.0722], np.float32)
 
 
 def lin_hex(h): return tuple(float(pb.eotf(np.float32((h >> s & 255) / 255))) for s in (16, 8, 0))
@@ -88,7 +103,7 @@ def setup_web_look(S):
         o.rotation_euler = Vector(to_light).normalized().to_track_quat('Z', 'Y').to_euler()
     sun("web_sun", R @ Vector((720, 640, 420)), lin_hex(0xffdcb2), 2.6)
     sun("web_fill", R @ Vector((-700, 120, 600)), lin_hex(0xffe7cf), 0.35)
-    sun("web_desk_key", Vector(pb.KEY["pos"]) - Vector((0, 0, 4)), lin_hex(0xffb370), 1.0)   # lights.key of the pose JSON (D-186: follows the new lamp)
+    sun("web_desk_key", Vector(pb.KEY["pos"]) - Vector((0, 0, 4)), lin_hex(KEY_HEX), 1.0)   # lights.key of the pose JSON (follows the lamp of the photo)
     S["key"].hide_render = True
     bpy.data.lights["Lamp_Spill"].energy = 0.0
     # web band material (stage.ts): neutral, roughness 0.06, no anisotropy / normal map
@@ -122,9 +137,6 @@ def render():
         bpy.ops.render.render(write_still=True)
 
 
-LUMA = np.array([0.2126, 0.7152, 0.0722], np.float32)
-
-
 def stats(rgba):
     fr = pb.webframe(rgba, 2880, 1800)
     m = fr[..., 3] > 0.98
@@ -146,13 +158,35 @@ def apply(rgba, xs, ys, gain):
     return np.concatenate([np.clip(out, 0, 1), rgba[..., 3:4]], -1)
 
 
+def build_env():
+    """D-194: the web env recipe applied to the new plate (photo + pedestal, no ring)"""
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    pl = pb.load(pb.OUT + "/plate-s01-3840.png")[..., :3]
+    Hh = pl.shape[0]; pl = pl[round(0.10 * Hh):]                       # 16:9, keeps the desk and the pedestal
+    im = pb.gauss(pb.resize(pl, 1024, 576), 3.0)
+    y = (im @ LUMA)[..., None]
+    im = y + (im - y) * 0.46
+    cx = np.array([0, 28, 34, 40, 58, 80, 100, 126, 157, 183, 225, 255], np.float32) / 255
+    cy = np.array([0, 26, 31, 42, 68, 98, 123, 163, 201, 228, 254, 255], np.float32) / 255
+    y2 = np.interp(y, cx, cy).astype(np.float32)
+    im = im * (y2 / np.maximum(y, 1e-4))
+    pb.save(np.clip(im, 0, 1), WEB_PHOTO, 90)
+
+
 def grade():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     for sfx in ("", "m"):
         raw = pb.load(f"{PASS}/RG{sfx}_lin.png")
-        target = TARGET[sfx]
         p, mean = stats(raw)
         print("PLATE raw ring", sfx or "desktop", [round(v) for v in p], mean.round())
+        if not os.environ.get("RING_RETARGET"):        # D-194: fixed D-182d curve, the ring follows the new env
+            xs, ys = CURVE[sfx]
+            out = apply(raw, xs, ys, np.ones(3, np.float32))
+            pb.save(out, f"{PASS}/RG{sfx}.png")
+            q, mean = stats(out)
+            print("PLATE ring", sfx or "desktop", [round(v, 1) for v in q], mean.round(), "(fixed D-182d curve)")
+            continue
+        target = TARGET[sfx]
         xs = [0] + p + [255]; ys = [0] + list(target) + [255]
         gain = np.ones(3, np.float32)
         for _ in range(8):          # curve and dark tint interact (clipping, interpolation): iterate
@@ -167,5 +201,9 @@ def grade():
 
 
 if __name__ == "__main__":
-    if not os.environ.get("GRADE_ONLY"): render()
-    grade()
+    import sys
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    if argv[:1] == ["env"]: build_env()
+    else:
+        if not os.environ.get("GRADE_ONLY"): render()
+        grade()

@@ -1,5 +1,123 @@
 # Handoff: alas cincin hero S01 3D (D-179)
 
+## D-194: plate dibangun ulang di foto `Hero_BG_Stillway_Desk_Lamp_3840x2400.webp` (nama file sama)
+
+Dari: 3D Designer · Untuk: Developer (`web-v2/`) · 30 November 2026
+Status: **draf, menunggu tinjauan pengguna.** Cara kerja D-186/D-186b di bawah tetap berlaku (plate + proxy tak terlihat, overlay ring, kontak AO, defocus, pori, pantulan). Bagian ini menggantikan foto sumber, angka lampu, env ring, dan isi semua file `plate/*-3840.*`.
+
+Sumber: `design/assets/v2/s01/Hero_BG_Stillway_Desk_Lamp_3840x2400.webp` (16:10, disalin ke branch ini). Ring: GLB commit `60f7887` (ukiran pre-G-18).
+
+### Yang harus dikerjakan Developer
+
+1. Ganti foto latar hero ke foto baru dan buat ulang set responsif dari `plate/plate-s01-3840.png`, `plate-s01-mobile-3840.png`, `ring-overlay-s01-3840.webp`, `ring-overlay-s01-mobile-3840.webp`. Nama file tidak berubah, isinya berubah semua.
+2. **Kamera, pose ring, alas, proxy, `heroBg.cam`, anchor, zoom, `ringLeft`: tidak berubah.** Kotak di frame diam web sama dengan D-186 (alas 887, 1272, 1976, 1645; ring 1104, 570, 1806, 1408 pada 2880×1800).
+3. `lights.key` di `s01-pedestal-pose.json`: posisi `[0.194, 0.25, -0.116]`, arah `[-0.5807, -0.7364, 0.3472]`, elevasi 47,4° (bergeser 1,3° dari D-186). Bayangan ring hidup harus mengikuti arah ini supaya menyambung bayangan alas di plate.
+4. Env pantulan ring: `env/hero-env-warm-d194.jpg` (1024×576, dibuat dari plate baru). Ini pengganti `hero-env-warm.jpg` dengan resep yang sama; ring poster dirender dengan env ini.
+5. Usulan, belum diuji di web: warna `lights.key` `#FFB370` → `#FFC07E` (lampu foto baru kurang jingga). Ring poster dirender dengan warna ini.
+6. Target cross-fade ring hidup (luma piksel ring, ukuran skrip plate, frame diam): desktop **26/45/64/139/194**, ponsel **26/45/65/138/195** (D-186: 27/47/66/146/194 dan 27/47/67/145/195). Dalam ukuran mask Developer kira-kira 3–4 tingkat lebih rendah, seperti di D-182d.
+7. `lights.spill` hanya di plate, jangan ditambahkan di web (angka di tabel).
+
+### Kamera: lama vs baru
+
+| | D-186 | D-194 |
+| --- | --- | --- |
+| Posisi / lookAt (three.js, m) | `[-0.022929, 0.084532, 0.218159]` / `[0, 0.009, 0]` | sama |
+| Lensa (sensor 36 mm) / `focalPx` | 76,689 mm / 8180,18 | sama |
+| `shiftY` | 0,147901 | sama |
+| Kemiringan meja terukur, laptop (v ≈ 0,65) | 17,5° | 16,7° (kamera 17,5°) |
+| Kemiringan meja terukur, buku (v ≈ 0,55) | 17,0° | 15,1° (kamera 16,0°) |
+| Proxy vs alas plate | 0,5 px @1920 | 0,5 px @1920 (bbox 0 px), desktop dan ponsel |
+
+- Foto baru kembali merupakan **gambar baru**, bukan crop: SIFT terhadap foto D-186 hanya 5 inlier dari 82 kecocokan. Jadi kalibrasi dilakukan pada geometri foto itu sendiri, dengan pasangan tepi yang sama (baris tombol laptop +8,3° / sisi laptop −29,5°; buku 15,5° / 13,7°).
+- Kedua pembacaan ±0,8° lebih landai daripada kamera. Itu di dalam ketelitian ukur (±2°), jadi **kamera tidak diubah** dan layout web tetap. Catatan jujur: kedua selisih searah, jadi kemungkinan foto ini memang diambil sedikit lebih landai; di ukuran halaman tidak terlihat.
+- Serat meja tetap miring ±2° turun ke kanan; tidak dipakai sebagai titik hilang karena garisnya hampir sejajar (tidak konvergen secara terukur).
+
+### Lampu: lama vs baru
+
+| | D-186 | D-194 |
+| --- | --- | --- |
+| Kaki lampu di meja (Blender mm, ruang alas) | (69; 73) | **(78; 72)**: 9 mm ke kanan, pusat lampu kini di luar tepi kanan frame |
+| `lights.key` posisi (three.js, m) | `[0.185, 0.25, -0.117]` | `[0.194, 0.25, -0.116]` |
+| `lights.key` arah | `[-0.5618, -0.7471, 0.3553]` | `[-0.5807, -0.7364, 0.3472]` |
+| `lights.key` elevasi | 48,3° | 47,4° |
+| Warna key di plate (linear) | (1; 0,60; 0,30) | (1; 0,66; 0,38) |
+| Daya key di plate | 1,0 W | 1,0 W |
+| `lights.spill` posisi | `[0.12, 0.058, -0.047]` | `[0.129, 0.058, -0.046]` |
+| `lights.spill` arah / elevasi | `[-0.8588, -0.3865, 0.3364]` / 22,7° | `[-0.8763, -0.3668, 0.3125]` / 21,5° |
+| Spill jarak / kerucut penumbra | 140 mm / 24,2° | 147 mm / 23,0° |
+| Warna spill (linear) | (1; 0,52; 0,22) | (1; 0,58; 0,30) |
+| Daya spill / relatif ke key (menghadap; sisi atas) | 0,45 W / 2,50×; 1,29× | **0,36 W / 1,85×; 0,92×** |
+| Env pass alas (ambient) | 0,10 | 0,09 |
+| Nada meja untuk bounce (sRGB) | (179, 104, 48) | (148, 96, 61) |
+| Desaturasi bagian gelap alas | 25% | 45% |
+| Defocus alas (σ belakang / depan, px @3840) | 1,5 / 2,4 | 1,9 / 3,0 |
+| Env ring | `hero-env-warm.jpg` | `hero-env-warm-d194.jpg` |
+| Warna key pada pass ring | `#FFB370` | `#FFC07E` |
+
+- Posisi lampu diukur dari tiga tanda terhadap foto D-186: tepi badan lampu (+248 px), ujung kap (+238 px), bayangan lampu di meja (+257 px), tanpa pergeseran vertikal.
+- Yang terukur di foto (bukan kesan): meja di sekitar alas hampir sama terang (luma 116 vs 120) tetapi **kurang jingga** (164/107/68, dulu 185/108/48). Sorot lampu di kanan alas **±35% lebih redup** (linear) dan bergeser 240 px ke kanan. Meja bagian belakang-kiri ±35% lebih gelap. Dinding hampir sama (34 vs 37).
+- Karena itu: lampu kurang jingga, spill diturunkan 20%, ambient turun 10%, sisi teduh alas dikurangi kromanya supaya setara bayangan meja foto ini (B/R 0,40).
+- Azimut key (±32°) dan spill (±20°) tetap konvensi D-181b yang mengikuti Figma, bukan azimut geometris lampu (sekarang ±47° dari alas).
+
+### Luma terukur (8-bit, `renders/d194/s01-d194-numbers.json`)
+
+| | D-186b | D-194 |
+| --- | --- | --- |
+| Meja kiri / kanan / depan / belakang alas | 116 / 187 / 94 / 119 | 114 / 143 / 105 / 118 |
+| Rata-rata meja sekitar alas | 129 | 120 |
+| Alas atas kiri / kanan | 146 / 160 (1,13× / 1,24× meja) | 140 / 152 (1,16× / 1,27×) |
+| Alas sisi depan | 47 (0,36×), RGB 82/40/13 | 40 (0,33×), RGB 59/36/20 |
+| Alas ujung kanan | 114 (0,89×) | 107 (0,89×) |
+| Bayangan alas di meja (kiri) | 41, RGB 65/36/15 | 43, RGB 62/40/25 |
+| Dinding di belakang ring | 25 | 28 |
+| Ring desktop p05/25/50/75/95, rata-rata (frame plate) | 25/44/65/143/194, 89 | 25/40/64/136/194, 86 |
+| Ring ponsel | 25/44/66/142/195, 90 | 25/40/64/136/195, 86 |
+
+Ring tetap Silver yang terbaca: rata-rata 86 di depan dinding 28, highlight p95 194. Ring hanya turun sedikit karena env di sekitar alas memang tidak jauh lebih gelap; angkanya hasil render dengan env baru + kurva tetap D-182d, bukan target yang dipaksa.
+
+### File
+
+| File | Ukuran |
+| --- | --- |
+| `plate/plate-s01-3840.png` / `plate-s01-mobile-3840.png` | 5,5 MB / 5,6 MB |
+| `plate/still-s01-3840.png` / `still-s01-mobile-3840.png` | 5,7 MB / 5,7 MB |
+| `plate/ring-overlay-s01-3840.webp` (`.png`) | 203 KB (712 KB) |
+| `plate/ring-overlay-s01-mobile-3840.webp` (`.png`) | 125 KB (398 KB) |
+| `plate/layer-pedestal-rgba-3840.png`, `layer-desk-multiply-3840.png` (+ `-mobile-`) | 0,1–0,4 MB |
+| `env/hero-env-warm-d194.jpg` | 40 KB |
+| `s01-pedestal-pose.json` | lampu, sumber foto, catatan kalibrasi diperbarui |
+
+`s01-pedestal.glb` tidak berubah. Identitas `still = plate + ring-overlay` tetap.
+
+### Bukti (`renders/d194/`)
+
+- `s01-d194-before-after-still-desktop.jpg`, `-web-rest-frame-1440x900@2x.jpg`: still lama vs baru.
+- `s01-d194-before-after-still-mobile-375x812@2x.jpg`, `-plate-mobile.jpg`: ponsel.
+- `s01-d194-before-after-contact-100pct.png`, `-contact-left-shadow-100pct.png`, `-right-end-100pct.png`: kontak alas–meja pada 100%.
+- `s01-d194-before-after-ring-100pct.png`: ring pada 100%.
+- `s01-d194-numbers.json`: semua angka tabel luma. Dibuat dengan `s01-d194-evidence.py` (numpy + OpenCV).
+- `renders/s01-plate/` (overlay proxy, onion Figma, `s01-plate-report.json`) dibuat ulang untuk foto ini.
+
+Di panel "before", ukiran ring masih versi G-18; panel "after" memakai ukiran `60f7887`.
+
+### Tanda CG yang masih tersisa (jujur)
+
+- **Ring lebih tajam dan lebih bersih daripada foto.** Foto baru lebih lunak dan sedikit berbintik; ring poster sengaja tidak di-blur karena harus sama dengan ring hidup. Ini tanda paling jelas pada 100%.
+- **Sisi atas alas 16–27% lebih terang daripada meja** dan sedikit lebih kuning (B/R 0,45–0,50 vs meja 0,41). Terbaca sebagai oak pucat di atas meja walnut-jingga, tetapi nadanya tidak identik.
+- **Arah bayangan** alas dan ring tetap konvensi Figma (kiri-depan, ±32°), sedangkan lampu foto ada di ±47°. Bayangan lampu sendiri di foto jatuh ke kiri; pada ukuran halaman konsisten, secara geometri tidak persis.
+- **Kemiringan kamera** ±0,8° lebih curam daripada pembacaan foto (lihat Kamera).
+- **Pantulan ring** memakai env buram dari plate, jadi ring tidak memantulkan laptop/lampu secara tajam; pantulan alas di sisi bawah ring halus saja.
+- Serat alas sedikit lebih kontras daripada serat meja yang lebih lunak di kedalaman yang sama, walau defocus sudah dinaikkan.
+
+### Belum dikerjakan / terbuka
+
+- Belum diuji di `web-v2/`: cross-fade poster → ring hidup dengan env dan warna key baru, set responsif, ponsel.
+- Resep `hero-env-warm-d194.jpg` (crop 16:9, blur σ 3 px, kroma × 0,46, kurva luma) diturunkan dari perbandingan `hero-env-warm.jpg` dengan foto sumbernya; Developer boleh membuat ulang dengan alatnya sendiri, lalu target ring di butir 6 perlu diukur ulang.
+- Highlight hangat rim D-185 hanya ada di 3D hidup; di poster hanya terbawa lewat warna key `#FFC07E`. Penyetelan highlight hidup terhadap lampu baru ada di Developer.
+- Keputusan arah bayangan (Figma vs lampu foto) masih terbuka sejak D-186.
+
+---
+
 ## D-186: plate dibangun ulang di foto baru 3840×2400 (menggantikan semua file `-3632`)
 
 Dari: 3D Designer · Untuk: Developer (`web-v2/`) · 27 November 2026
