@@ -6,6 +6,7 @@
  * - Mobile menu panel.
  */
 import { view } from './viewport';
+import { scroller, scrollContent, scrollY, scrollToY, pageTop } from './scroll';
 import Lenis from 'lenis';
 import { gsap } from 'gsap';
 import { initStory } from './story';
@@ -29,7 +30,8 @@ export function initMotion() {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('reduced');
 
   if (!reduced) {
-    lenis = new Lenis({ lerp: 0.09, smoothWheel: true, wheelMultiplier: 0.95 });
+    // D-195 M-11: Lenis drives the scroll wrapper (scripts/scroll.ts), not the window
+    lenis = new Lenis({ ...(scroller && scrollContent ? { wrapper: scroller, content: scrollContent } : {}), lerp: 0.09, smoothWheel: true, wheelMultiplier: 0.95 });
     gsap.ticker.add((time) => lenis!.raf(time * 1000));
     gsap.ticker.lagSmoothing(0);
   }
@@ -54,13 +56,65 @@ export function initMotion() {
 
   initMenu();
   initAnchors();
-  initDeepLink(story.frame);
+  initKeys();
+  if (!initRestore(story.frame)) initDeepLink(story.frame);
+}
+
+/** D-195 M-11: the browser restores the DOCUMENT's scroll position on a reload or back / forward, not
+ * the wrapper's. The position is kept for the tab and put back, so a reload stays where it was. */
+const KEEP = 'stillway:y';
+function initRestore(frame: () => void) {
+  if (!scroller) return false;
+  const save = () => {
+    try {
+      sessionStorage.setItem(KEEP, String(Math.round(scrollY())));
+    } catch {
+      /* private mode: a reload then opens on the section in the hash */
+    }
+  };
+  window.addEventListener('pagehide', save);
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && save());
+  const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+  if (!nav || nav.type === 'navigate') return false;
+  let y = 0;
+  try {
+    y = Number(sessionStorage.getItem(KEEP) ?? 0);
+  } catch {
+    return false;
+  }
+  if (!(y > 0)) return false;
+  lenis?.scrollTo(y, { immediate: true, force: true });
+  scrollToY(y);
+  frame();
+  return true;
+}
+
+/** D-195 M-11: Space, Page Up / Down, Home, End and the arrows scroll the document by default; with
+ * nothing focused (the body) there is no document to scroll any more, so they are passed on to the
+ * wrapper. With the focus inside the wrapper (a link, a button, the wrapper itself) the browser
+ * already scrolls it, and keys a control uses itself (Space on a button) are left alone. */
+function initKeys() {
+  if (!scroller) return;
+  window.addEventListener('keydown', (e) => {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+    const t = e.target as HTMLElement | null;
+    if (t && t !== document.body && t !== document.documentElement) return;
+    if (document.documentElement.classList.contains('menu-open')) return;
+    const page = scroller.clientHeight * 0.875;
+    const by: Record<string, number> = { ArrowDown: 40, ArrowUp: -40, PageDown: page, PageUp: -page, ' ': e.shiftKey ? -page : page };
+    const max = scroller.scrollHeight - scroller.clientHeight;
+    const to = e.key === 'Home' ? 0 : e.key === 'End' ? max : e.key in by ? Math.min(max, Math.max(0, (lenis?.targetScroll ?? scrollY()) + by[e.key])) : null;
+    if (to === null) return;
+    e.preventDefault();
+    if (lenis) lenis.scrollTo(to, e.key.startsWith('Arrow') ? { lerp: 0.2 } : { duration: 0.6 });
+    else scrollToY(to, 'auto');
+  });
 }
 
 /** where an in-page target lands: state 1 of the section (after its incoming connection) */
 function landing(target: HTMLElement) {
   const vh = view.h;
-  return target.getBoundingClientRect().top + window.scrollY + Number(target.dataset.tin ?? 0) * vh;
+  return pageTop(target) + Number(target.dataset.tin ?? 0) * vh;
 }
 
 /** QA HE-06: a link that carries #section opens on that section. A reload or back / forward keeps the
@@ -77,9 +131,9 @@ function initDeepLink(frame: () => void) {
     if (moved) return;
     const y = landing(target);
     lenis?.scrollTo(y, { immediate: true, force: true });
-    // the window too: Lenis skips a target it believes it is already at, while the native anchor
+    // the wrapper too: Lenis skips a target it believes it is already at, while the native anchor
     // jump may have moved the page since
-    window.scrollTo({ top: y, behavior: 'instant' });
+    scrollToY(y);
     frame();
   };
   go();
@@ -102,7 +156,7 @@ function initAnchors() {
       // land on state 1 of the section (after its incoming connection)
       const y = target === 0 ? 0 : landing(target);
       if (lenis) lenis.scrollTo(y, { duration: 1.6 });
-      else window.scrollTo({ top: y });
+      else scrollToY(y, 'auto');
     }),
   );
 }

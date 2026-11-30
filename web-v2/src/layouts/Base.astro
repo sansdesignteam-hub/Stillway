@@ -8,14 +8,16 @@ import { meta } from '../content/sections';
 interface Props {
   title?: string;
   description?: string;
+  /** D-195 M-11: the page scrolls inside .scroller (index.astro); html and body are fixed */
+  scroller?: boolean;
 }
-const { title = meta.title, description = meta.description } = Astro.props;
+const { title = meta.title, description = meta.description, scroller = false } = Astro.props;
 /** production URL of V2 (D-086, D-094): share tags need absolute URLs */
 const SITE = 'https://stillway-two.vercel.app/';
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" class:list={{ 'has-scroller': scroller }}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -63,6 +65,7 @@ const SITE = 'https://stillway-two.vercel.app/';
         .stage { position: static; height: auto; }
         .stage__scenes { position: static; height: auto; }
         .scene { position: relative; min-height: 100svh; }
+        .stage-pin { position: static; height: auto; }
         .tracks, .stage__ring, .rail, .gprog { display: none; }
       </style>
     </noscript>

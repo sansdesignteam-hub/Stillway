@@ -1,0 +1,167 @@
+[
+ {
+  "name": "phone: the document has nothing to scroll (address bar cannot move)",
+  "pass": true,
+  "info": "{\"docScroll\":0,\"bodyScroll\":0,\"winY\":0,\"sc\":45518,\"canvas\":[975,1865]}"
+ },
+ {
+  "name": "phone: touch scroll moves the page",
+  "pass": true,
+  "info": "402"
+ },
+ {
+  "name": "phone: window.scrollY stays 0",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "phone: a drag that starts on the navbar scrolls the page",
+  "pass": true,
+  "info": "402 -> 200"
+ },
+ {
+  "name": "phone: canvas buffer and viewport units unchanged while scrolling",
+  "pass": true,
+  "info": "975,1865,746,7.46px | 975,1865,746,7.46px"
+ },
+ {
+  "name": "phone: page does not scroll under the open menu",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "phone: menu link lands on its section",
+  "pass": true,
+  "info": "19396 vs 19396"
+ },
+ {
+  "name": "phone: URL hash follows the section",
+  "pass": true,
+  "info": "#details"
+ },
+ {
+  "name": "phone: reload keeps the scroll position",
+  "pass": true,
+  "info": "19396 vs 19396"
+ },
+ {
+  "name": "phone: theme-color follows the section",
+  "pass": true,
+  "info": "hero #0c0906, why #f7f5f0, sleep #0c0906, details #f7f5f0, specs #efe6db, close #0c0906"
+ },
+ {
+  "name": "phone: no page errors",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "phone: deep link #finishes opens on the section",
+  "pass": true,
+  "info": "41030 vs 41030"
+ },
+ {
+  "name": "desktop: wheel scrolls (Lenis on the wrapper)",
+  "pass": true,
+  "info": "1140"
+ },
+ {
+  "name": "desktop: wheel over the navbar scrolls",
+  "pass": true,
+  "info": "1140 -> 2280"
+ },
+ {
+  "name": "desktop: Lenis smooths the wheel",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "desktop: Space scrolls a page",
+  "pass": true,
+  "info": "788"
+ },
+ {
+  "name": "desktop: ArrowDown scrolls",
+  "pass": true,
+  "info": "788 -> 828"
+ },
+ {
+  "name": "desktop: Shift+Space scrolls back",
+  "pass": true,
+  "info": "828 -> 40"
+ },
+ {
+  "name": "desktop: End goes to the end",
+  "pass": true,
+  "info": "55530 / 55530"
+ },
+ {
+  "name": "desktop: Home goes to the top",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "desktop: navbar link lands on its section",
+  "pass": true,
+  "info": "42660 vs 42660"
+ },
+ {
+  "name": "desktop: progress marker lands on its section",
+  "pass": true,
+  "info": "9180 vs 9180"
+ },
+ {
+  "name": "desktop: progress marks the current section",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "desktop: logo returns to the top",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "desktop: FAQ link shows the questions",
+  "pass": true,
+  "info": "{\"x\":480,\"y\":655.3203125,\"vis\":true}"
+ },
+ {
+  "name": "desktop: FAQ accordion opens",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "desktop: keyboard focus in the footer brings the footer into view",
+  "pass": true,
+  "info": "55170 / 55530"
+ },
+ {
+  "name": "desktop: the wrapper is not a tab stop",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "desktop: no page errors",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "reduced motion: native wheel scroll in the wrapper",
+  "pass": true,
+  "info": "900"
+ },
+ {
+  "name": "reduced motion: navbar link lands on its section",
+  "pass": true,
+  "info": "23400 vs 23400"
+ },
+ {
+  "name": "reduced motion: html.reduced, no Lenis",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "no JS: the page is a plain scrolling document",
+  "pass": true,
+  "info": ""
+ }
+]

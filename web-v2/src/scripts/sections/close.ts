@@ -10,6 +10,7 @@
  * One unbroken dark canvas: past state 2 the column moves like a page (track measured from the blocks).
  */
 import { view } from '../viewport';
+import { pageTop, scrollToY } from '../scroll';
 import { put, seg, lerp, clamp01, type Ctx } from '../anim';
 import { pose, ANGLE, type Pose } from '../ring/poses';
 import type { SectionMotion } from '../story';
@@ -44,8 +45,7 @@ function scrollToState(uTarget: number) {
   const track = document.getElementById('close');
   if (!track) return;
   const vh = view.h;
-  const top = track.getBoundingClientRect().top + window.scrollY + (Number(track.dataset.tin) + uTarget) * vh;
-  window.scrollTo({ top });
+  scrollToY(pageTop(track) + (Number(track.dataset.tin) + uTarget) * vh, 'auto');
 }
 
 function initFaq(r: HTMLElement) {
@@ -133,6 +133,9 @@ export const close: SectionMotion = {
     // the glow rises with the end of the connection and leaves upward with the ring
     put(el.glow, { o: seg(u, -0.5, 0) * (1 - seg(trackY / view.h, 0.6, 1)), y: -trackY }, ctx);
   },
+  // D-195 M-19: states 1–2 are pinned (clear navbar); once the column has moved far enough for the
+  // ring and the closing line to reach the navbar, it is a page: FAQ and footer scroll under it
+  underNav: () => trackY > view.h * 0.22,
   ring(u, ctx) {
     const m = ctx.mobile;
     const H = view.h;

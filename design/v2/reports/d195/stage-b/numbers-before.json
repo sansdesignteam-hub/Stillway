@@ -1,0 +1,406 @@
+{
+ "390x746": {
+  "tops": {
+   "hero": [
+    0,
+    2611
+   ],
+   "why": [
+    2611,
+    3133
+   ],
+   "sleep": [
+    5744,
+    4551
+   ],
+   "activity": [
+    10295,
+    4924
+   ],
+   "insight": [
+    15218,
+    3432
+   ],
+   "details": [
+    18650,
+    6416
+   ],
+   "specs": [
+    25066,
+    6117
+   ],
+   "features": [
+    31183,
+    3432
+   ],
+   "app": [
+    34614,
+    5670
+   ],
+   "finishes": [
+    40284,
+    1206
+   ],
+   "close": [
+    41490,
+    4028
+   ],
+   "max": 44772,
+   "col": 1019,
+   "foot": 788
+  },
+  "s07": {
+   "words": {
+    "above": 178,
+    "below": 370
+   },
+   "row": {
+    "above": 125,
+    "below": 320
+   },
+   "night": {
+    "above": 31,
+    "below": 39
+   },
+   "desk": {
+    "above": 31,
+    "below": 66
+   },
+   "move": {
+    "above": 31,
+    "below": 94
+   },
+   "rinse": {
+    "above": 31,
+    "below": 66
+   }
+  },
+  "s10": {
+   "trackMinusColumn": 187,
+   "scrollPanelEndToS11Line": 828,
+   "emptyUnderPanelWhenS11LineShows": 686,
+   "largestEmptyBand": 583,
+   "largestEmptyShare": 0.78
+  },
+  "under": {
+   "s10-top": "-",
+   "s10-ring": "-",
+   "s10-end": "-",
+   "s10-s11-a": "-",
+   "s10-s11-b": "-",
+   "s10-s11-c": "-",
+   "s10-s11-d": "-",
+   "s11-hero": "-",
+   "s11-leaving": "-",
+   "s11-faq": "-",
+   "s11-faq-scroll": "-",
+   "footer-mid": "-",
+   "footer-end": "-"
+  },
+  "footerStatementTop": 58,
+  "errs": []
+ },
+ "390x833": {
+  "tops": {
+   "hero": [
+    0,
+    2916
+   ],
+   "why": [
+    2916,
+    3499
+   ],
+   "sleep": [
+    6414,
+    5081
+   ],
+   "activity": [
+    11495,
+    5498
+   ],
+   "insight": [
+    16993,
+    3832
+   ],
+   "details": [
+    20825,
+    7164
+   ],
+   "specs": [
+    27989,
+    6831
+   ],
+   "features": [
+    34819,
+    3832
+   ],
+   "app": [
+    38651,
+    6331
+   ],
+   "finishes": [
+    44982,
+    1291
+   ],
+   "close": [
+    46273,
+    4498
+   ],
+   "max": 49938,
+   "col": 1026,
+   "foot": 788
+  },
+  "s07": {
+   "words": {
+    "above": 220,
+    "below": 413
+   },
+   "row": {
+    "above": 168,
+    "below": 364
+   },
+   "night": {
+    "above": 75,
+    "below": 83
+   },
+   "desk": {
+    "above": 75,
+    "below": 111
+   },
+   "move": {
+    "above": 75,
+    "below": 137
+   },
+   "rinse": {
+    "above": 75,
+    "below": 111
+   }
+  },
+  "s10": {
+   "trackMinusColumn": 265,
+   "scrollPanelEndToS11Line": 980,
+   "emptyUnderPanelWhenS11LineShows": 773,
+   "largestEmptyBand": 704,
+   "largestEmptyShare": 0.85
+  },
+  "under": {
+   "s10-top": "-",
+   "s10-ring": "-",
+   "s10-end": "-",
+   "s10-s11-a": "-",
+   "s10-s11-b": "-",
+   "s10-s11-c": "-",
+   "s10-s11-d": "-",
+   "s11-hero": "-",
+   "s11-leaving": "-",
+   "s11-faq": "-",
+   "s11-faq-scroll": "-",
+   "footer-mid": "-",
+   "footer-end": "-"
+  },
+  "footerStatementTop": 145,
+  "errs": []
+ },
+ "375x667": {
+  "tops": {
+   "hero": [
+    0,
+    2335
+   ],
+   "why": [
+    2335,
+    2801
+   ],
+   "sleep": [
+    5136,
+    4069
+   ],
+   "activity": [
+    9205,
+    4402
+   ],
+   "insight": [
+    13607,
+    3068
+   ],
+   "details": [
+    16675,
+    5736
+   ],
+   "specs": [
+    22411,
+    5469
+   ],
+   "features": [
+    27881,
+    3068
+   ],
+   "app": [
+    30949,
+    5069
+   ],
+   "finishes": [
+    36018,
+    1153
+   ],
+   "close": [
+    37171,
+    3602
+   ],
+   "max": 40106,
+   "col": 986,
+   "foot": 805
+  },
+  "s07": {
+   "words": {
+    "above": 138,
+    "below": 331
+   },
+   "row": {
+    "above": 87,
+    "below": 283
+   },
+   "night": {
+    "above": 1,
+    "below": 9
+   },
+   "desk": {
+    "above": 1,
+    "below": 16
+   },
+   "move": {
+    "above": 1,
+    "below": 64
+   },
+   "rinse": {
+    "above": 1,
+    "below": 36
+   }
+  },
+  "s10": {
+   "trackMinusColumn": 167,
+   "scrollPanelEndToS11Line": 740,
+   "emptyUnderPanelWhenS11LineShows": 607,
+   "largestEmptyBand": 544,
+   "largestEmptyShare": 0.82
+  },
+  "under": {
+   "s10-top": "-",
+   "s10-ring": "-",
+   "s10-end": "-",
+   "s10-s11-a": "-",
+   "s10-s11-b": "-",
+   "s10-s11-c": "-",
+   "s10-s11-d": "-",
+   "s11-hero": "-",
+   "s11-leaving": "-",
+   "s11-faq": "-",
+   "s11-faq-scroll": "-",
+   "footer-mid": "-",
+   "footer-end": "-"
+  },
+  "footerStatementTop": -38,
+  "errs": []
+ },
+ "412x915": {
+  "tops": {
+   "hero": [
+    0,
+    3203
+   ],
+   "why": [
+    3203,
+    3843
+   ],
+   "sleep": [
+    7046,
+    5582
+   ],
+   "activity": [
+    12627,
+    6039
+   ],
+   "insight": [
+    18666,
+    4209
+   ],
+   "details": [
+    22875,
+    7869
+   ],
+   "specs": [
+    30744,
+    7503
+   ],
+   "features": [
+    38247,
+    4209
+   ],
+   "app": [
+    42456,
+    6954
+   ],
+   "finishes": [
+    49410,
+    1418
+   ],
+   "close": [
+    50828,
+    4941
+   ],
+   "max": 54854,
+   "col": 987,
+   "foot": 793
+  },
+  "s07": {
+   "words": {
+    "above": 260,
+    "below": 452
+   },
+   "row": {
+    "above": 204,
+    "below": 400
+   },
+   "night": {
+    "above": 104,
+    "below": 112
+   },
+   "desk": {
+    "above": 104,
+    "below": 139
+   },
+   "move": {
+    "above": 104,
+    "below": 167
+   },
+   "rinse": {
+    "above": 104,
+    "below": 139
+   }
+  },
+  "s10": {
+   "trackMinusColumn": 431,
+   "scrollPanelEndToS11Line": 1212,
+   "emptyUnderPanelWhenS11LineShows": 855,
+   "largestEmptyBand": 851,
+   "largestEmptyShare": 0.93
+  },
+  "under": {
+   "s10-top": "-",
+   "s10-ring": "-",
+   "s10-end": "-",
+   "s10-s11-a": "-",
+   "s10-s11-b": "-",
+   "s10-s11-c": "-",
+   "s10-s11-d": "-",
+   "s11-hero": "-",
+   "s11-leaving": "-",
+   "s11-faq": "-",
+   "s11-faq-scroll": "-",
+   "footer-mid": "-",
+   "footer-end": "-"
+  },
+  "footerStatementTop": 222,
+  "errs": []
+ }
+}

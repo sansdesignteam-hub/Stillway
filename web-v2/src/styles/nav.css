@@ -157,6 +157,36 @@
 .site-header[data-theme='photo'] .clock__part {
   opacity: 0.85;
 }
+/* D-195 M-19: phones — the section's ground behind the navbar while its content scrolls under it
+   (data-under / data-ground, story.ts). Solid to the header's height, then 16 px to clear, the same
+   stretch in which the scene masks (global.css) fade the copy. Only opacity and colour change. */
+.site-header::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: -12px; /* the header's own inset */
+  left: 0;
+  right: 0;
+  height: calc(var(--header-h) + 16px);
+  background-color: var(--sand);
+  -webkit-mask-image: linear-gradient(to bottom, #000 var(--header-h), transparent);
+  mask-image: linear-gradient(to bottom, #000 var(--header-h), transparent);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, background-color 0.2s ease, visibility 0.2s;
+}
+.site-header[data-under]::before {
+  opacity: 1;
+  visibility: visible;
+}
+.site-header[data-ground='night']::before {
+  background-color: var(--night);
+}
+/* S10 under Lamp light: Sand dimmed as .fn__dim dims the page (Finishes.astro) */
+.site-header[data-ground='lamp']::before {
+  background-color: color-mix(in srgb, color-mix(in srgb, var(--night) 72%, var(--cocoa-400) 28%) 17%, var(--sand));
+}
+
 /* ---------- button (after ayocin.com) ----------
    QA27 HE-09b (D-190): --btn-bg is the pill at rest, --btn-dot the contrasting colour. .btn__fill is
    --btn-dot, 2 px inside the pill and clipped to a circle on the right; on hover or focus the clip

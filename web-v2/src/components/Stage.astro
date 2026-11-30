@@ -10,6 +10,7 @@
  */
 ---
 
+<div class="stage-pin">
 <div class="stage">
   <div class="stage__bg" data-bg></div>
   <div class="stage__dusk" data-dusk><canvas class="stage__duskLight" data-dusk-light aria-hidden="true"></canvas></div>
@@ -19,11 +20,25 @@
     <slot />
   </main>
 </div>
+</div>
 
 <style>
+  /* D-195 M-11: the stage is pinned inside the scroll wrapper (index.astro .scroller) by a sticky
+     holder with no height of its own, instead of being fixed to the viewport. On screen it is the
+     same box as before (top of the viewport, full width, 100lvh); being part of what scrolls, a
+     touch that starts on a button or a link of a scene still scrolls the page. */
+  .stage-pin {
+    position: sticky;
+    top: 0;
+    height: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
   .stage {
-    position: fixed;
-    inset: 0;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
     height: calc(100 * var(--lvh));
     pointer-events: none;
   }
