@@ -455,6 +455,13 @@ import { finishes as d } from '../../content/copy';
       padding: var(--content-top) var(--space-3) var(--space-5);
       will-change: transform;
     }
+    /* D-195 (B5): the panel's own colour is opaque on phones — the same 60 % Paper, mixed into Sand
+       instead of left see-through. On the Sand of S10 it looks as before; as it scrolls out over the
+       dark ramp of 10 → 11 it stays that colour (see-through it read grey) and the ring passes behind
+       it. Lamp light's panel was opaque already. */
+    .scene--finishes {
+      --panel: color-mix(in srgb, var(--paper) 60%, var(--sand));
+    }
     .fn__fb {
       left: 50%;
       top: 0;
