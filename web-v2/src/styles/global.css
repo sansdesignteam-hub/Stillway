@@ -290,6 +290,27 @@ html.inspect .tracks {
   pointer-events: auto;
 }
 
+/* ---------- D-195 M-17: a long press while scrolling (Safari) ----------
+   The stage lets touches through, so a finger held still rests on the empty track under it; Safari
+   then selected that block (the blue cover over the section) and offered Copy / Find. The tracks,
+   the canvases, the pictures and the giant back words are not for selecting or for the image
+   menu; body copy, links and buttons keep the browser's own behaviour. */
+.tracks,
+.track,
+.stage canvas,
+.stage img,
+.stage picture,
+.stage svg,
+.giant {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.tracks,
+.track {
+  -webkit-tap-highlight-color: transparent;
+}
+
 /* ---------- tracks: scroll length + anchors ---------- */
 .track {
   height: calc(var(--len) * calc(100 * var(--svh)));
