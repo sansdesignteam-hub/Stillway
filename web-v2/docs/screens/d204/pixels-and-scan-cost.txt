@@ -1,0 +1,25 @@
+scan ms (4x) 0 [ 6.3, 5.1, 4, 4.6, 4.1 ]
+scan ms (4x) 20000 [ 5.2, 4.2, 4.4, 4.4, 3.8 ]
+scan ms (4x) 40000 [ 4.5, 4.6, 4.2, 3.2, 4.7 ]
+1440x900 hero differentPixels 0
+1440x900 why differentPixels 0
+1440x900 sleep differentPixels 0
+1440x900 activity differentPixels 2046
+1440x900 insight differentPixels 2058
+1440x900 details differentPixels 0
+1440x900 specs differentPixels 0
+1440x900 features differentPixels 450
+1440x900 app differentPixels 0
+1440x900 finishes differentPixels 3
+1440x900 close differentPixels 2110
+375x812 hero differentPixels 0
+375x812 why differentPixels 0
+375x812 sleep differentPixels 0
+375x812 activity differentPixels 429
+375x812 insight differentPixels 459
+375x812 details differentPixels 0
+375x812 specs differentPixels 0
+375x812 features differentPixels 324
+375x812 app differentPixels 0
+375x812 finishes differentPixels 0
+375x812 close differentPixels 652

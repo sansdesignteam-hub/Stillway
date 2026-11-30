@@ -232,17 +232,6 @@ export function initStory(opts: { reduced: boolean; subscribe: (fn: () => void) 
       else a.removeAttribute('aria-current');
     });
   };
-  // QA HE-06: the hash follows the section (replaceState: no history entries); S01 has none
-  let hash: string | null = null;
-  const setHash = (next: string) => {
-    if (next === hash) return;
-    const first = hash === null;
-    hash = next;
-    // the first frame must not wipe a deep link before motion.ts has followed it
-    if (first && location.hash) return;
-    if (location.hash !== next) history.replaceState(history.state, '', location.pathname + location.search + next);
-  };
-
   /** the ramp a → b uses, in the order `frame` decides it below; null = no ramp (a cross-fade or Dusk's mask) */
   const rampOf = (a: Item, b: Item): string | null => {
     if (a.def.bg === 'dusk' && b.def.bg !== 'dusk') return 'warm';
@@ -456,10 +445,8 @@ export function initStory(opts: { reduced: boolean; subscribe: (fn: () => void) 
       if (rollClock) el.animate([{ transform: 'translateY(60%)', opacity: 0 }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
     });
 
-    /* navbar chapter + URL hash follow the same section as the clock */
-    const at = clockFrom.def.id;
-    setChapter(CHAPTER[at] ?? '');
-    setHash(at === 'hero' ? '' : at === 'close' && clockFrom === cur && u >= 1.5 ? '#faq' : `#${at}`);
+    /* navbar chapter follows the same section as the clock (the URL stays clean, D-204) */
+    setChapter(CHAPTER[clockFrom.def.id] ?? '');
 
     /* ring */
     if (ring || priming) {

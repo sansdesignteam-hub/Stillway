@@ -174,7 +174,6 @@ html[data-surface='photo'],
   line-height: 0.85;
   white-space: nowrap;
   color: color-mix(in srgb, var(--ink) calc(var(--giant-o, 0.1) * 100%), transparent);
-  user-select: none;
 }
 .link-arrow {
   justify-self: start;
@@ -295,25 +294,61 @@ html.inspect .tracks {
   pointer-events: auto;
 }
 
-/* ---------- D-195 M-17: a long press while scrolling (Safari) ----------
-   The stage lets touches through, so a finger held still rests on the empty track under it; Safari
-   then selected that block (the blue cover over the section) and offered Copy / Find. The tracks,
-   the canvases, the pictures and the giant back words are not for selecting or for the image
-   menu; body copy, links and buttons keep the browser's own behaviour. */
+/* ---------- D-204: readable text can be selected; D-195 M-17: a long press never blocks a section ----------
+   The scroll tracks lie over the pinned stage, so they take no pointer; the stage's text does (a wheel
+   or a touch on it still scrolls: the stage is inside .scroller). Everything else in the wrapper is
+   not selectable, so a finger held still on an empty spot selects nothing in Safari (M-17: the blue
+   cover with Copy / Find); the text elements opt back in. Canvases and pictures stay out, without
+   the image menu. :where() keeps the pointer rule at zero specificity, so a component's own
+   pointer-events (panels, drag area, fallbacks) win. */
+.scroller__content {
+  -webkit-user-select: none;
+  user-select: none;
+}
+.scroller__content :where(h1, h2, h3, h4, p, span, li, dt, dd, b, i, em, strong, small, output, a, button):where(:not(:empty)) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+:where(.stage, .site-header) :where(h1, h2, h3, h4, p, span, li, dt, dd, b, i, em, strong, small, output):where(:not(:empty)) {
+  pointer-events: auto;
+}
 .tracks,
 .track,
 .stage canvas,
 .stage img,
 .stage picture,
-.stage svg,
-.giant {
+.stage svg {
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
 }
 .tracks,
 .track {
+  pointer-events: none;
   -webkit-tap-highlight-color: transparent;
+}
+/* tight display lines: a big line box reaches over the small line next to it (S02, S11) */
+.stat__tag,
+.sleep__line,
+.cl__kicker {
+  position: relative;
+  z-index: 1;
+}
+/* screen-sized boxes that only place their words: the words take the pointer and the selection, not
+   the box (a long press beside them would block the whole of it, M-17) */
+.scroller__content .sp__words,
+.scroller__content .why__wide,
+.scroller__content .cl__title {
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* text that cannot be seen takes no pointer and joins no selection (scripts/ghost.ts) */
+.stage [data-ghost],
+.stage [data-ghost] * {
+  pointer-events: none !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
 }
 
 /* ---------- tracks: scroll length + anchors ---------- */
