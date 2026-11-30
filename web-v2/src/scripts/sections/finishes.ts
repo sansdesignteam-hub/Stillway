@@ -11,6 +11,7 @@
  * States 2–3 of the Storyboard (Black, Gold + Lamp) are the visitor's own clicks, not scroll (D-069).
  */
 import { view as vp } from '../viewport';
+import { pageTop, scrollY } from '../scroll';
 import gsap from 'gsap';
 import { put, seg, lerp, window4, type Ctx } from '../anim';
 import { pose, ANGLE, type Pose } from '../ring/poses';
@@ -157,8 +158,24 @@ const flowTrack = () => {
 };
 /** D-172: phones — S09 goes up 1:1 at the start of the S10 track, the column follows straight on */
 const FLOW = 1;
+/* D-195: phones — the column's place comes from numbers measured once per size (the track's page
+   position, the ring area's box inside the column), not from the layout in every frame: S10 is updated
+   all through S09 and S11 too, and each read there forced a layout of the page right after the other
+   sections had written their styles. */
+let box = { key: '', trackTop: 0, dragTop: 0, dragH: 0, ringTop: 0, ringH: 0 };
+const boxKey = () => `${window.innerWidth}x${vhNow()}|${track?.style.height}|${fontsIn}`;
+let fontsIn = 0;
+const measureBox = () => {
+  const key = boxKey();
+  if (key === box.key || !track) return box;
+  // the ring area inside the column, to the fraction of a pixel (the ring's pose is set from it)
+  const dr = el.drag?.getBoundingClientRect();
+  const cr = front?.getBoundingClientRect();
+  box = { key, trackTop: pageTop(track), dragTop: el.drag?.offsetTop ?? 0, dragH: el.drag?.offsetHeight ?? 0, ringTop: dr && cr ? dr.top - cr.top : 0, ringH: dr?.height ?? 0 };
+  return box;
+};
 /** the column's screen y: the page position of the S10 content */
-const flowY = () => (track ? track.getBoundingClientRect().top + FLOW * vhNow() : 0);
+const flowY = () => (track ? measureBox().trackTop - scrollY() + FLOW * vhNow() : 0);
 /** fully shown, no motion offset ([data-a] starts at opacity 0 in CSS, so 1 is written inline) */
 const clearInline = (n: HTMLElement | null) => {
   if (!n) return;
@@ -182,7 +199,12 @@ export const finishes: SectionMotion = {
     flowTrack();
     window.addEventListener('resize', flowTrack);
     phoneMq.addEventListener('change', flowTrack);
-    document.fonts?.ready.then(flowTrack);
+    document.fonts?.ready.then(() => {
+      fontsIn++;
+      flowTrack();
+    });
+    // a track above can change its length (S09 … S01 are sized by the viewport): measured again then
+    window.addEventListener('resize', () => (box.key = ''));
   },
   update(u, ctx) {
     if (phoneMq.matches) {
@@ -198,7 +220,8 @@ export const finishes: SectionMotion = {
         clearInline(el.turn);
         el.turn.style.visibility = live ? '' : 'hidden';
       }
-      if (still && el.drag) still.style.transform = `translate3d(0, ${(y + el.drag.offsetTop + el.drag.offsetHeight / 2 - still.offsetHeight / 2).toFixed(1)}px, 0)`;
+      // the still is only there without the 3D ring; its height comes with its picture, so it is read then
+      if (still && el.drag && !live) still.style.transform = `translate3d(0, ${(y + box.dragTop + box.dragH / 2 - still.offsetHeight / 2).toFixed(1)}px, 0)`;
       if (el.drag) el.drag.style.pointerEvents = 'auto';
       return;
     }
@@ -235,7 +258,8 @@ export const finishes: SectionMotion = {
     };
     if (m && el.drag) {
       // D-171: the ring sits in the column's ring area and scrolls with it, no scale change
-      const r = el.drag.getBoundingClientRect();
+      // D-195: the ring area's box from the measured numbers (it was read from the layout in every frame)
+      const r = { top: flowY() + box.ringTop, height: box.ringH };
       return pose({ x: 0, y: 0.5 - (r.top + r.height / 2) / H, w: Math.min(0.56, (r.height * 0.78) / W), ...ANGLE.threeQuarter, ry: ANGLE.threeQuarter.ry + view.yaw, ...finishPose(1), lamp: choice.lamp });
     }
     const s1 = m ? phone() : desk;
