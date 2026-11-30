@@ -255,3 +255,28 @@ Vertex `Ring_Shell` naik (±15,2 rb → ±19 rb); file tetap lebih kecil setelah
 
 Bukti (kiri sebelum, kanan sesudah): `renders/g18/` (S03 gelap depan dan samping, S02 terang, render Blender `Cam_LogoCloseup`).
 Membangun ulang: `ring-engrave-bevel.py` (sudah diterapkan di `.blend`; mesh lama disimpan sebagai `Ring_Shell_pre_g18`), ekspor dengan `ring-export-web.py`.
+
+## D-194: ketebalan ukiran "Stillway" dikembalikan (30 November 2026)
+
+Bibir G-18 (0,04 mm ke luar kontur) membuat goresan lebih tebal, jadi dibuang. `ring-engrave-bevel.py` sekarang membangun ulang dari `Ring_Shell_pre_g18` (bisa dijalankan ulang): tepi di permukaan = kontur D-071, kedalaman 0,10 mm dan posisi tetap, dan penghalusan hanya **ke dalam** huruf (dinding berbentuk S selebar 0,025 mm, custom normal). Material, pose, kamera, dan plate S01 tidak diubah. Bagian G-18 di atas tinggal sebagai riwayat.
+
+Lebar goresan (px, `Cam_LogoCloseup` 2048 px, cakupan material `Ring_Silver_Engrave`; `renders/d194/stroke-width.json`):
+
+| Versi | S | t | w | Luas seluruh kata |
+| --- | --- | --- | --- | --- |
+| `0742ce3` | 14,86 | 24,22 | 23,42 | 29.540 |
+| `480bd74` (G-18) | 19,18 | 30,78 | 30,26 | 38.957 |
+| D-194 | 14,85 | 24,22 | 23,42 | 29.557 |
+
+| GLB web | `0742ce3` | `480bd74` | D-194 |
+| --- | --- | --- | --- |
+| `stillway-ring-v2-silver_web.glb` | 150.944 B | 133.228 B | 129.228 B |
+| `stillway-ring-v2-silver-polished_web.glb` | 120.496 B | 103.524 B | 101.060 B |
+
+**Sisa yang perlu diketahui:**
+- Lebar sama, tetapi dinding halus menangkap sedikit lebih banyak cahaya: di render Blender huruf tampak sedikit lebih pucat daripada `0742ce3` (rata-rata di dalam huruf 154,7 vs 149,7 dari 255; bagian tergelap p10 112,7 vs 91,3). Bila ingin persis seperti `0742ce3`, pakai mesh `Ring_Shell_pre_g18` apa adanya (tanpa penghalusan).
+- S03 State 1 (ring gelap, sudut miring): tidak tampak garis putus-putus yang jelas, tetapi masih ada beberapa titik terang 1 px di tepi huruf, kira-kira setara G-18. `0742ce3` pada frame yang sama hampir tanpa titik itu. Diuji dengan Chrome headless 1440×900 DPR 2 pada build `main` (`8706198`), belum di perangkat asli.
+
+Bukti: `renders/d194/` (urutan panel: `0742ce3` | `480bd74` | D-194): `closeup-3up-*`, `zoom-St-3up`, `mask-3up-scanlines` (garis ukur merah), `web-s03-state1-grazing-3up`, `web-s03-warm-grazing-3up`.
+
+**Pasang (Developer):** salin `design/3d/v2/stillway-ring-v2-silver_web.glb` ke `web-v2/public/models/` (nama sama). Tidak ada perubahan kode.

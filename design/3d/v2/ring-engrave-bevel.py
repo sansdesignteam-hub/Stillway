@@ -1,8 +1,9 @@
-"""QA G-18: rounded lip on the engraved "Stillway" (D-071 outline, depth and position kept).
+"""D-194: soft-edged engraved "Stillway" with the pre-G-18 stroke weight (D-071 outline, depth, position).
 
-The hard 0.10 mm boolean wall showed as sub-pixel white dashes on the web. This rebuilds only the
-engraved patch of Ring_Shell: glyph outline unchanged at the floor, a rounded lip of radius LIP at
-the surface edge, analytic custom normals (surface -> wall, continuous). Run once:
+G-18 rounded the groove edge OUTWARD by 0.04 mm, which made every stroke heavier. Here the surface
+edge is the D-071 outline itself and the softening goes only INWARD: an S-shaped wall (tangent to
+the surface at the rim and to the floor), analytic custom normals. Always rebuilds from the
+pre-G-18 mesh `Ring_Shell_pre_g18`, so it can be re-run:
 
   blender -b stillway-ring-v2.blend -P ring-engrave-bevel.py -- --save
 """
@@ -10,17 +11,16 @@ import bpy, bmesh, math, sys
 from mathutils import Vector
 from mathutils.geometry import delaunay_2d_cdt
 
-LIP = 0.040      # mm, lip radius (= width on the surface and depth where the wall starts)
+INSET = 0.025    # mm, the soft wall runs this far INTO the glyph; nothing outside the outline moves
 DEPTH = 0.100    # mm, D-071
-STEPS = 3        # segments of the quarter round
+STEPS = 4        # segments of the S-shaped wall
 CORNER = 35.0    # degrees: sharper turns of the outline are real glyph corners
 MERGE = 0.008    # mm, boolean slivers on the outline
 SEG = 0.045      # mm, longest outline segment on curves (straight runs: 5x)
 
 obj = bpy.data.objects['Ring_Shell']
-old = obj.data
-if old.get('g18_lip'):
-    raise SystemExit('Ring_Shell already has the G-18 lip')
+old = bpy.data.meshes.get('Ring_Shell_pre_g18') or obj.data
+assert not old.get('g18_lip') and not old.get('d194_inset')
 
 bm = bmesh.new(); bm.from_mesh(old); bm.verts.ensure_lookup_table(); bm.faces.ensure_lookup_table()
 R0 = max(math.hypot(v.co.x, v.co.y) for v in bm.verts)
@@ -162,9 +162,11 @@ def offset(lp, dist):
         for m in range(1, k + 1): out[(i + m) % n] = c
     return out
 
-phis = [math.pi / 2 * i / STEPS for i in range(STEPS + 1)]
-rings = [[offset(l, LIP * (1 - math.sin(f))) for l in loops] for f in phis]
-depths = [LIP * (1 - math.cos(f)) for f in phis]
+# wall profile, t = 0 at the rim .. 1 at the floor: inset = INSET*t, depth = DEPTH*smoothstep(t)
+ts = [i / STEPS for i in range(STEPS + 1)]
+rings = [loops if t == 0 else [offset(l, -INSET * t) for l in loops] for t in ts]
+depths = [DEPTH * t * t * (3 - 2 * t) for t in ts]
+phis = [math.atan(DEPTH * 6 * t * (1 - t) / INSET) for t in ts]   # wall slope against the surface
 
 # ---- the patch to replace: engraving faces and every outer face under/around the logo
 def outer_patch(f):
@@ -230,7 +232,7 @@ def vid(p, depth):
     if key not in cache: cache[key] = add(to3d(p, depth))
     return cache[key]
 ids = [[[vid(p, depths[r]) for p in rings[r][k]] for k in range(len(loops))] for r in range(STEPS + 1)]
-floor_ids = [[vid(p, DEPTH) for p in loops[k]] for k in range(len(loops))]
+floor_ids = ids[STEPS]
 
 for k, lp in enumerate(loops):
     n = len(lp)
@@ -243,11 +245,9 @@ for k, lp in enumerate(loops):
         return (frame(p)[0] * math.cos(phi) + tangent3(p, d2) * math.sin(phi)).normalized()
     for s in range(n):
         t = (s + 1) % n
-        for r in range(STEPS + 1):
-            if r < STEPS:
-                a, b, pa, pb, phi_a, phi_b = ids[r][k], ids[r+1][k], rings[r][k], rings[r+1][k], phis[r], phis[r+1]
-            else:   # the straight wall down to the floor
-                a, b, pa, pb, phi_a, phi_b = ids[r][k], floor_ids[k], rings[r][k], lp, math.pi/2, math.pi/2
+        for r in range(STEPS):
+            a, b = ids[r][k], ids[r+1][k]
+            pa, pb, phi_a, phi_b = rings[r][k], rings[r+1][k], phis[r], phis[r+1]
             face([a[s], a[t], b[t], b[s]], [pa[s], pa[t], pb[t], pb[s]],
                  [nrm(pa[s], side(s, s), phi_a), nrm(pa[t], side(t, s), phi_a),
                   nrm(pb[t], side(t, s), phi_b), nrm(pb[s], side(s, s), phi_b)], 1)
@@ -289,7 +289,7 @@ def triangulate(constraint_loops, extra_edges_pts, grid_box, keep, depth, point_
             face([new_ids[i] for i in tri], [Vector(out_v[i]) for i in tri],
                  [frame(Vector(out_v[i]))[0] for i in tri], mat)
 
-# outer surface between the patch border and the top of the lip
+# outer surface between the patch border and the D-071 outline
 bedges = [((unwrap(a.co), a.index), (unwrap(b.co), b.index)) for a, b in (e.verts for e in border)]
 def in_patch(p):
     c = False
@@ -301,12 +301,13 @@ top = rings[0]
 box = lambda pts: (min(p.x for p in pts), max(p.x for p in pts), min(p.y for p in pts), max(p.y for p in pts))
 triangulate(top, bedges, box([unwrap(v.co) for v in bverts]),
             lambda p: in_patch(p) and not in_groove(p, top), 0.0, ids[0], 0)
-# floor, outline = D-071
-triangulate(loops, [], box([p for l in loops for p in l]), lambda p: in_groove(p, loops), DEPTH, floor_ids, 1)
+# floor, inside the soft wall
+floor = rings[STEPS]
+triangulate(floor, [], box([p for l in floor for p in l]), lambda p: in_groove(p, floor), DEPTH, floor_ids, 1)
 
 # ---- compact and write
 used = sorted({i for f in faces for i in f}); remap = {o: n for n, o in enumerate(used)}
-me = bpy.data.meshes.new(old.name + '_g18')
+me = bpy.data.meshes.new('Ring_Shell_d194')
 me.from_pydata([verts[i] for i in used], [], [[remap[i] for i in f] for f in faces])
 for m in old.materials: me.materials.append(m)
 me.polygons.foreach_set('material_index', mats)
@@ -315,15 +316,18 @@ layer = me.uv_layers.new(name=old.uv_layers.active.name)
 layer.data.foreach_set('uv', [c for u in uvs for c in u])
 assert len(me.loops) == len(normals), (len(me.loops), len(normals))
 me.normals_split_custom_set([tuple(n) for n in normals])
-me['g18_lip'] = LIP
+me['d194_inset'] = INSET
 check = bmesh.new(); check.from_mesh(me)
-print('G18 loops', len(loops), 'verts', len(me.vertices), 'faces', len(me.polygons),
+print('D194 loops', len(loops), 'verts', len(me.vertices), 'faces', len(me.polygons),
       'open edges', sum(len(e.link_faces) == 1 for e in check.edges),
       'edges >2 faces', sum(len(e.link_faces) > 2 for e in check.edges))
 check.free(); bm.free()
-name = old.name
-old.name = name + '_pre_g18'; old.use_fake_user = True
-obj.data = me; me.name = name
+old.name = 'Ring_Shell_pre_g18'; old.use_fake_user = True
+prev = obj.data
+obj.data = me
+if prev != old and prev.users == 0:
+    bpy.data.meshes.remove(prev)
+me.name = 'Ring_Shell'
 
 if '--save' in sys.argv:
     bpy.ops.wm.save_mainfile()

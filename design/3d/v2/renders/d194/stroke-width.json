@@ -1,0 +1,64 @@
+{
+ "render": "Cam_LogoCloseup 2048x2048, coverage of Ring_Silver_Engrave",
+ "scan_lines": {
+  "S": [
+   [
+    1435,
+    1425
+   ],
+   [
+    1475,
+    1425
+   ]
+  ],
+  "t": [
+   [
+    1550,
+    1268
+   ],
+   [
+    1550,
+    1325
+   ]
+  ],
+  "w": [
+   [
+    1562,
+    850
+   ],
+   [
+    1562,
+    910
+   ]
+  ]
+ },
+ "width_px": {
+  "0742ce3": {
+   "S": 14.86,
+   "S_ends_clear": true,
+   "t": 24.22,
+   "t_ends_clear": true,
+   "w": 23.42,
+   "w_ends_clear": true,
+   "word_area_px": 29540
+  },
+  "480bd74": {
+   "S": 19.18,
+   "S_ends_clear": true,
+   "t": 30.78,
+   "t_ends_clear": true,
+   "w": 30.26,
+   "w_ends_clear": true,
+   "word_area_px": 38957
+  },
+  "d194": {
+   "S": 14.85,
+   "S_ends_clear": true,
+   "t": 24.22,
+   "t_ends_clear": true,
+   "w": 23.42,
+   "w_ends_clear": true,
+   "word_area_px": 29557
+  }
+ }
+}
