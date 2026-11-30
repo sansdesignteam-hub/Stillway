@@ -78,6 +78,19 @@ function set(e: HTMLElement | SVGElement, prop: 'transform' | 'clipPath' | 'opac
   (e.style as any)[prop] = v;
 }
 
+/** opacity + y for a layer that stays painted while it is not showing; hidden from assistive tech then */
+function keep(e: HTMLElement | null | undefined, o: number, y: number) {
+  if (!e) return;
+  const v = o.toFixed(3);
+  set(e, 'opacity', v);
+  set(e, 'transform', Math.abs(y) < 0.05 ? '' : `translate3d(0, ${y.toFixed(1)}px, 0)`);
+  const off = o < 0.002;
+  if (e.style.visibility) e.style.visibility = ''; // follows the scene (story.ts hides a far section)
+  if (!e.hasAttribute('data-p-page') || off === (e.getAttribute('aria-hidden') === 'true')) return;
+  if (off) e.setAttribute('aria-hidden', 'true');
+  else e.removeAttribute('aria-hidden');
+}
+
 function measure() {
   const key = `${window.innerWidth}x${view.h}`;
   if (key === measured || !el.pages) return;
@@ -161,8 +174,12 @@ export const app: SectionMotion = {
       const show = ctx.reduced ? (k === f ? 1 : 0) : showOf(k, u);
       // the old page drifts up a little as it goes, the new one rises into place
       const leaving = u > MODE * k + 1;
-      put(pg.el, { o: show, y: ctx.reduced ? 0 : (1 - show) * (leaving ? -12 : 12) }, ctx);
-      put(glows[k], { o: show }, ctx);
+      // D-195 M-21: a screen that is not showing stays painted (opacity 0, not visibility: hidden). All
+      // three are drawn once when S09 comes near, in idle time; the change of screen is then a
+      // cross-fade of two ready layers, with nothing left to paint in that frame. (Hidden with
+      // visibility, the next screen was painted for the first time in the frame it appeared.)
+      keep(pg.el, show, ctx.reduced ? 0 : (1 - show) * (leaving ? -12 : 12));
+      keep(glows[k], show, 0);
       if (show < 0.002) return;
       // reduced motion: the screen complete, not scrolled
       const p = ctx.reduced ? 1 : playOf(k, u);
