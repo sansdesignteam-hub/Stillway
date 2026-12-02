@@ -1,0 +1,123 @@
+{"size":"1440x900","test":"wheel scrolls","pass":true,"y":475}
+{"size":"1440x900","test":"scroll starting on text","pass":true,"from":475,"to":855,"on":"A smart ring that brings your sleep, act"}
+{"size":"1440x900","test":"keyboard PageDown scrolls","pass":true,"from":855,"to":1643}
+{"size":"1440x900","test":"keyboard Home returns to top","pass":true}
+{"size":"1440x900","test":"URL clean and no history entry after scrolling","pass":true,"href":"http://localhost:4401/","y":0,"n":2}
+{"size":"1440x900","test":"nav #sleep","pass":true,"y":9180,"want":9180,"href":"http://localhost:4401/"}
+{"size":"1440x900","test":"nav #details","pass":true,"y":23400,"want":23400,"href":"http://localhost:4401/"}
+{"size":"1440x900","test":"nav #app","pass":true,"y":42660,"want":42660,"href":"http://localhost:4401/"}
+{"size":"1440x900","test":"nav #finishes","pass":true,"y":49770,"want":49770,"href":"http://localhost:4401/"}
+{"size":"1440x900","test":"nav #faq","pass":true,"y":54270,"want":54270,"href":"http://localhost:4401/"}
+{"size":"1440x900","test":"nav #top","pass":true,"y":0,"want":0,"href":"http://localhost:4401/"}
+{"size":"1440x900","test":"footer .cl__menu a[href=\"#sleep\"]","pass":true,"y":9180,"href":"http://localhost:4401/"}
+{"size":"1440x900","test":"footer .cl__menu a.cl__top","pass":true,"y":0,"href":"http://localhost:4401/"}
+{"size":"1440x900","test":"skip link focuses #main, no hash","pass":true,"focus":"main","href":"http://localhost:4401/","y":0,"n":4}
+{"size":"1440x900","test":"reload starts at the top","pass":true,"before":27765,"after":0}
+{"size":"1440x900","test":"open /#sleep","pass":true,"href":"http://localhost:4401/","y":0,"n":6}
+{"size":"1440x900","test":"open /#faq","pass":true,"href":"http://localhost:4401/","y":0,"n":8}
+{"size":"1440x900","test":"open /#main","pass":true,"href":"http://localhost:4401/","y":0,"n":10}
+{"size":"1440x900","test":"reload after hash link","pass":true}
+{"size":"1440x900","test":"hash typed into the open tab","pass":true,"href":"http://localhost:4401/","y":0,"n":11}
+{"size":"1440x900","test":"visible text is hit-testable and selectable at every half screen","pass":true,"checked":2351,"bad":[]}
+{"size":"1440x900","test":"visible links and buttons are on top","pass":true,"blocked":[]}
+{"size":"1440x900","test":"invisible text takes no pointer and no selection","pass":true,"hiddenSamples":1858,"ghosts":[]}
+{"size":"1440x900","test":"no section-sized block for a long press to select (M-17)","pass":true,"blocks":[]}
+{"size":"1440x900","test":"hover over hero text reaches the tilt listener","pass":true,"events":5,"target":"hero__statement"}
+{"size":"1440x900","test":"select S02 text","pass":true,"hit":"span.c","dragged":"Your body already keeps a rhythm."}
+{"size":"1440x900","test":"select hero giant word","pass":true,"hit":"p.hero__statement","dragged":"A smart ring that brings your sleep, activity, and rest into"}
+{"size":"1440x900","test":"select FAQ","pass":true,"hit":"span.","dragged":"How do I find my size?"}
+{"size":"1440x900","test":"select footer","pass":true,"hit":"p.cl__statement","dragged":"Sleep on it. Stillway keeps the pattern."}
+{"size":"1440x900","test":"drag on the finish ring selects nothing","pass":true,"selected":""}
+{"size":"1440x900","test":"empty spot is not selectable (D-195 M-17)","pass":true,"hit":"scroller__content"}
+{"size":"1440x900","test":"no page errors","pass":true,"errs":[]}
+{"size":"1024x768","test":"wheel scrolls","pass":true,"y":475}
+{"size":"1024x768","test":"scroll starting on text","pass":true,"from":475,"to":855,"on":"A smart ring that brings your sleep, act"}
+{"size":"1024x768","test":"keyboard PageDown scrolls","pass":true,"from":855,"to":1527}
+{"size":"1024x768","test":"keyboard Home returns to top","pass":true}
+{"size":"1024x768","test":"URL clean and no history entry after scrolling","pass":true,"href":"http://localhost:4401/","y":0,"n":2}
+{"size":"1024x768","test":"footer .cl__menu a[href=\"#sleep\"]","pass":true,"y":7834,"href":"http://localhost:4401/"}
+{"size":"1024x768","test":"footer .cl__menu a.cl__top","pass":true,"y":0,"href":"http://localhost:4401/"}
+{"size":"1024x768","test":"skip link focuses #main, no hash","pass":true,"focus":"main","href":"http://localhost:4401/","y":0,"n":4}
+{"size":"1024x768","test":"reload starts at the top","pass":true,"before":23693,"after":0}
+{"size":"1024x768","test":"open /#sleep","pass":true,"href":"http://localhost:4401/","y":0,"n":6}
+{"size":"1024x768","test":"open /#faq","pass":true,"href":"http://localhost:4401/","y":0,"n":8}
+{"size":"1024x768","test":"open /#main","pass":true,"href":"http://localhost:4401/","y":0,"n":10}
+{"size":"1024x768","test":"reload after hash link","pass":true}
+{"size":"1024x768","test":"hash typed into the open tab","pass":true,"href":"http://localhost:4401/","y":0,"n":11}
+{"size":"1024x768","test":"visible text is hit-testable and selectable at every half screen","pass":true,"checked":1725,"bad":[]}
+{"size":"1024x768","test":"visible links and buttons are on top","pass":true,"blocked":[]}
+{"size":"1024x768","test":"invisible text takes no pointer and no selection","pass":true,"hiddenSamples":1858,"ghosts":[]}
+{"size":"1024x768","test":"no section-sized block for a long press to select (M-17)","pass":true,"blocks":[]}
+{"size":"1024x768","test":"hover over hero text reaches the tilt listener","pass":true,"events":5,"target":"hero__statement"}
+{"size":"1024x768","test":"select S02 text","pass":true,"hit":"span.c","dragged":"Your body already keeps a rhythm."}
+{"size":"1024x768","test":"select hero giant word","pass":true,"hit":"p.hero__statement","dragged":"A smart ring that brings your sleep, activity, and rest into"}
+{"size":"1024x768","test":"select FAQ","pass":true,"hit":"span.","dragged":"How do I find my size?"}
+{"size":"1024x768","test":"select footer","pass":true,"hit":"p.cl__statement","dragged":"Sleep on it. Stillway keeps the pattern."}
+{"size":"1024x768","test":"drag on the finish ring selects nothing","pass":true,"selected":""}
+{"size":"1024x768","test":"empty spot is not selectable (D-195 M-17)","pass":true,"hit":"scroller__content"}
+{"size":"1024x768","test":"no page errors","pass":true,"errs":[]}
+{"size":"375x667","test":"touch swipe scrolls","pass":true,"y":504}
+{"size":"375x667","test":"scroll starting on text","pass":true,"from":504,"to":906,"on":"A smart ring that brings your sleep, act"}
+{"size":"375x667","test":"URL clean and no history entry after scrolling","pass":true,"href":"http://localhost:4401/","y":906,"n":2}
+{"size":"375x667","test":"nav #sleep","pass":true,"y":6803,"want":6803,"href":"http://localhost:4401/"}
+{"size":"375x667","test":"nav #details","pass":true,"y":17342,"want":17342,"href":"http://localhost:4401/"}
+{"size":"375x667","test":"nav #app","pass":true,"y":31616,"want":31616,"href":"http://localhost:4401/"}
+{"size":"375x667","test":"nav #finishes","pass":true,"y":36685,"want":36685,"href":"http://localhost:4401/"}
+{"size":"375x667","test":"nav #faq","pass":true,"y":39001,"want":39001,"href":"http://localhost:4401/"}
+{"size":"375x667","test":"nav #top","pass":true,"y":0,"want":0,"href":"http://localhost:4401/"}
+{"size":"375x667","test":"footer .cl__menu a[href=\"#sleep\"]","pass":true,"y":6803,"href":"http://localhost:4401/"}
+{"size":"375x667","test":"footer .cl__menu a.cl__top","pass":true,"y":0,"href":"http://localhost:4401/"}
+{"size":"375x667","test":"skip link focuses #main, no hash","pass":true,"focus":"main","href":"http://localhost:4401/","y":0,"n":4}
+{"size":"375x667","test":"reload starts at the top","pass":true,"before":19968,"after":0}
+{"size":"375x667","test":"open /#sleep","pass":true,"href":"http://localhost:4401/","y":0,"n":6}
+{"size":"375x667","test":"open /#faq","pass":true,"href":"http://localhost:4401/","y":0,"n":8}
+{"size":"375x667","test":"open /#main","pass":true,"href":"http://localhost:4401/","y":0,"n":10}
+{"size":"375x667","test":"reload after hash link","pass":true}
+{"size":"375x667","test":"hash typed into the open tab","pass":true,"href":"http://localhost:4401/","y":0,"n":11}
+{"size":"375x667","test":"visible text is hit-testable and selectable at every half screen","pass":true,"checked":1104,"bad":[]}
+{"size":"375x667","test":"visible links and buttons are on top","pass":true,"blocked":[]}
+{"size":"375x667","test":"invisible text takes no pointer and no selection","pass":true,"hiddenSamples":1913,"ghosts":[]}
+{"size":"375x667","test":"no section-sized block for a long press to select (M-17)","pass":true,"blocks":[]}
+{"size":"375x667","test":"menu close keeps the position","pass":true,"from":13312,"to":13312}
+{"size":"375x667","test":"scrolls on after the menu","pass":true}
+{"size":"375x667","test":"select S02 text","pass":true,"hit":"span.c","dragged":"Your body already keeps a rhythm."}
+{"size":"375x667","test":"select hero giant word","pass":true,"hit":"p.hero__statement","dragged":"A smart ring that brings your sleep, activity, and rest into"}
+{"size":"375x667","test":"select FAQ","pass":true,"hit":"span.","dragged":"How do I find my size?"}
+{"size":"375x667","test":"select footer","pass":true,"hit":"p.cl__statement","dragged":"Sleep on it. Stillway keeps the pattern."}
+{"size":"375x667","test":"drag on the finish ring selects nothing","pass":true,"selected":""}
+{"size":"375x667","test":"empty spot is not selectable (D-195 M-17)","pass":true,"hit":"scroller__content"}
+{"size":"375x667","test":"long press: a word on text, nothing on an empty spot","pass":true,"onText":"smart","empty":""}
+{"size":"375x667","test":"no page errors","pass":true,"errs":[]}
+{"size":"375x812","test":"touch swipe scrolls","pass":true,"y":504}
+{"size":"375x812","test":"scroll starting on text","pass":true,"from":504,"to":904,"on":"A smart ring that brings your sleep, act"}
+{"size":"375x812","test":"URL clean and no history entry after scrolling","pass":true,"href":"http://localhost:4401/","y":904,"n":2}
+{"size":"375x812","test":"nav #sleep","pass":true,"y":8282,"want":8282,"href":"http://localhost:4401/"}
+{"size":"375x812","test":"nav #details","pass":true,"y":21112,"want":21112,"href":"http://localhost:4401/"}
+{"size":"375x812","test":"nav #app","pass":true,"y":38489,"want":38489,"href":"http://localhost:4401/"}
+{"size":"375x812","test":"nav #finishes","pass":true,"y":44660,"want":44660,"href":"http://localhost:4401/"}
+{"size":"375x812","test":"nav #faq","pass":true,"y":47306,"want":47306,"href":"http://localhost:4401/"}
+{"size":"375x812","test":"nav #top","pass":true,"y":0,"want":0,"href":"http://localhost:4401/"}
+{"size":"375x812","test":"footer .cl__menu a[href=\"#sleep\"]","pass":true,"y":8282,"href":"http://localhost:4401/"}
+{"size":"375x812","test":"footer .cl__menu a.cl__top","pass":true,"y":0,"href":"http://localhost:4401/"}
+{"size":"375x812","test":"skip link focuses #main, no hash","pass":true,"focus":"main","href":"http://localhost:4401/","y":0,"n":4}
+{"size":"375x812","test":"reload starts at the top","pass":true,"before":24222,"after":0}
+{"size":"375x812","test":"open /#sleep","pass":true,"href":"http://localhost:4401/","y":0,"n":6}
+{"size":"375x812","test":"open /#faq","pass":true,"href":"http://localhost:4401/","y":0,"n":8}
+{"size":"375x812","test":"open /#main","pass":true,"href":"http://localhost:4401/","y":0,"n":10}
+{"size":"375x812","test":"reload after hash link","pass":true}
+{"size":"375x812","test":"hash typed into the open tab","pass":true,"href":"http://localhost:4401/","y":0,"n":11}
+{"size":"375x812","test":"visible text is hit-testable and selectable at every half screen","pass":true,"checked":1183,"bad":[]}
+{"size":"375x812","test":"visible links and buttons are on top","pass":true,"blocked":[]}
+{"size":"375x812","test":"invisible text takes no pointer and no selection","pass":true,"hiddenSamples":1964,"ghosts":[]}
+{"size":"375x812","test":"no section-sized block for a long press to select (M-17)","pass":true,"blocks":[]}
+{"size":"375x812","test":"menu close keeps the position","pass":true,"from":16148,"to":16148}
+{"size":"375x812","test":"scrolls on after the menu","pass":true}
+{"size":"375x812","test":"select S02 text","pass":true,"hit":"span.c","dragged":"Your body already keeps a rhythm."}
+{"size":"375x812","test":"select hero giant word","pass":true,"hit":"p.hero__statement","dragged":"A smart ring that brings your sleep, activity, and rest into"}
+{"size":"375x812","test":"select FAQ","pass":true,"hit":"span.","dragged":"How do I find my size?"}
+{"size":"375x812","test":"select footer","pass":true,"hit":"p.cl__statement","dragged":"Sleep on it. Stillway keeps the pattern."}
+{"size":"375x812","test":"drag on the finish ring selects nothing","pass":true,"selected":""}
+{"size":"375x812","test":"empty spot is not selectable (D-195 M-17)","pass":true,"hit":"scroller__content"}
+{"size":"375x812","test":"long press: a word on text, nothing on an empty spot","pass":true,"onText":"smart","empty":""}
+{"size":"375x812","test":"no page errors","pass":true,"errs":[]}
+failed 0
