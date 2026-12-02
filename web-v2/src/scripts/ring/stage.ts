@@ -1076,26 +1076,47 @@ export async function createRingStage(canvas: HTMLCanvasElement): Promise<RingSt
     const i = Math.min(1, Math.floor(k));
     return LED_COLS[i].clone().lerp(LED_COLS[i + 1], k - i);
   };
+  /* D-206 (3) G-20: the flare texture is computed here, not drawn with a canvas 2D gradient. Safari
+     dithers canvas gradients per channel and hands the pixels over un-premultiplied, which at the
+     soft edge (alpha of a few 1/255) turns that noise into dark and coloured specks around the sensor
+     window. Here the colour is a constant white and only alpha varies, so there is nothing to speckle.
+     Same picture: the radial glow (stops 0 / .08 / .3 / 1 = 1 / .85 / .22 / 0) with the thin streak
+     (0.9 at the centre, 4 px high, rows 126–129) over it, composited source-over like the canvas did. */
   const flareTex = (() => {
-    const cv = document.createElement('canvas');
-    cv.width = cv.height = 256;
-    const g = cv.getContext('2d')!;
-    const glow = g.createRadialGradient(128, 128, 0, 128, 128, 128);
-    glow.addColorStop(0, 'rgba(255,255,255,1)');
-    glow.addColorStop(0.08, 'rgba(255,255,255,0.85)');
-    glow.addColorStop(0.3, 'rgba(255,255,255,0.22)');
-    glow.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = glow;
-    g.fillRect(0, 0, 256, 256);
-    // one thin streak across (the client reference's flare line)
-    const st = g.createLinearGradient(0, 0, 256, 0);
-    st.addColorStop(0, 'rgba(255,255,255,0)');
-    st.addColorStop(0.5, 'rgba(255,255,255,0.9)');
-    st.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = st;
-    g.fillRect(0, 126, 256, 4);
-    const t = new THREE.CanvasTexture(cv);
+    const N = 256;
+    const data = new Uint8Array(N * N * 4);
+    const stops: Array<[number, number]> = [[0, 1], [0.08, 0.85], [0.3, 0.22], [1, 0]];
+    const radial = (t: number) => {
+      if (t >= 1) return 0;
+      for (let i = 1; i < stops.length; i++) {
+        if (t <= stops[i][0]) {
+          const [t0, a0] = stops[i - 1];
+          const [t1, a1] = stops[i];
+          return a0 + ((a1 - a0) * (t - t0)) / (t1 - t0);
+        }
+      }
+      return 0;
+    };
+    for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) {
+        const t = Math.hypot(x + 0.5 - 128, y + 0.5 - 128) / 128;
+        let a = radial(t);
+        if (y >= 126 && y < 130) {
+          const u = (x + 0.5) / N;
+          const sa = 0.9 * (1 - Math.abs(u - 0.5) * 2);
+          a = sa + a * (1 - sa);
+        }
+        const k = (y * N + x) * 4;
+        data[k] = data[k + 1] = data[k + 2] = 255;
+        data[k + 3] = Math.round(a * 255);
+      }
+    }
+    const t = new THREE.DataTexture(data, N, N, THREE.RGBAFormat);
     t.colorSpace = THREE.SRGBColorSpace;
+    t.generateMipmaps = true;
+    t.minFilter = THREE.LinearMipmapLinearFilter;
+    t.magFilter = THREE.LinearFilter;
+    t.needsUpdate = true;
     return t;
   })();
   const flare = new THREE.Sprite(
