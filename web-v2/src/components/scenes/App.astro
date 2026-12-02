@@ -133,9 +133,19 @@ import AppPhone from '../AppPhone.astro';
   }
   @media (max-width: 719px) {
     .scene--app {
-      --hh: min(660px, calc(78 * var(--svh)), 165vw);
-      /* D-192: the phone goes down with the text above it (which moved from header + 8 px to --content-top) */
-      --p-cy: calc(49% + var(--content-top) - var(--header-h) - 8px);
+      /* D-206 (2) M-23: the phone gets what is left of the visible height (svh) after the text above it
+         and the caption below it. --ap-lh is the tallest opening text (app.ts measure, on resize only).
+         The phone's body is 0.702 of the photo's height (screen 0.672 + 0.015 bezel each side), the caption
+         box takes the last 95 px. On a tall screen nothing here binds and S09 is as before. */
+      --ap-tb: calc(var(--content-top) + var(--ap-lh, 88px));
+      --hh: min(660px, calc(78 * var(--svh)), 165vw, calc((100 * var(--svh) - var(--ap-tb) - 123px) / 0.702));
+      /* D-192: the phone goes down with the text above it (which moved from header + 8 px to --content-top);
+         D-206: kept at least 16 px under the text and 12 px above the caption */
+      --p-cy: clamp(
+        calc(var(--ap-tb) + 16px + var(--hh) * 0.351),
+        calc(49% + var(--content-top) - var(--header-h) - 8px),
+        calc(100 * var(--svh) - 107px - var(--hh) * 0.351)
+      );
     }
     .ap__left {
       left: var(--margin);
