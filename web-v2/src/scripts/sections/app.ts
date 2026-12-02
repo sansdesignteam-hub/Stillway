@@ -96,6 +96,9 @@ function measure() {
   const key = `${window.innerWidth}x${view.h}`;
   if (key === measured || !el.pages) return;
   measured = key;
+  // D-206 (2) M-23: the tallest opening text, so the phone on a short phone screen is sized to what is left
+  // (App.astro --ap-lh); measured on resize and when the fonts arrive, never per frame
+  if (rootEl && lefts.length) rootEl.style.setProperty('--ap-lh', `${Math.ceil(Math.max(...lefts.map((l) => l.offsetHeight)))}px`);
   const h = el.pages.clientHeight;
   pages.forEach((p) => {
     p.over = p.pin ? Math.max(0, p.pin.offsetHeight - h) : 0;
