@@ -1,0 +1,416 @@
+[
+ {
+  "size": "390x640",
+  "name": "iPhone15-Chrome",
+  "svh": "6.4px",
+  "lvh": "7.3px",
+  "states": [
+   {
+    "textBottom": 158,
+    "textLeft": 82,
+    "captionTop": 573,
+    "captionBottom": 597,
+    "screenTop": 181,
+    "screenBottom": 517,
+    "screenH": 335,
+    "pagesBottom": 517,
+    "photoTop": 145,
+    "photoH": 499,
+    "lastLabel": {
+     "t": 471.0625,
+     "bottom": 495
+    },
+    "innerH": 640,
+    "mask": "linear-gradient(rgb(0, 0, 0) 384.384px, rgba(0, 0, 0, 0) 419.954px)",
+    "gapTextToScreen": 23,
+    "visibleScreenBottom": 517
+   },
+   {
+    "textBottom": 158,
+    "textLeft": 82,
+    "captionTop": 573,
+    "captionBottom": 621,
+    "screenTop": 181,
+    "screenBottom": 517,
+    "screenH": 335,
+    "pagesBottom": 517,
+    "photoTop": 145,
+    "photoH": 499,
+    "lastLabel": {
+     "t": 470.75,
+     "bottom": 495
+    },
+    "innerH": 640,
+    "mask": "linear-gradient(rgb(0, 0, 0) 384.384px, rgba(0, 0, 0, 0) 419.954px)",
+    "gapTextToScreen": 23,
+    "visibleScreenBottom": 517
+   },
+   {
+    "textBottom": 158,
+    "textLeft": 82,
+    "captionTop": 573,
+    "captionBottom": 597,
+    "screenTop": 181,
+    "screenBottom": 517,
+    "screenH": 335,
+    "pagesBottom": 517,
+    "photoTop": 145,
+    "photoH": 499,
+    "lastLabel": {
+     "t": 475.59375,
+     "bottom": 489
+    },
+    "innerH": 640,
+    "mask": "linear-gradient(rgb(0, 0, 0) 384.384px, rgba(0, 0, 0, 0) 419.954px)",
+    "gapTextToScreen": 23,
+    "visibleScreenBottom": 517
+   }
+  ],
+  "errs": []
+ },
+ {
+  "size": "428x700",
+  "name": "iPhone12ProMax",
+  "svh": "7px",
+  "lvh": "7.9px",
+  "states": [
+   {
+    "textBottom": 174,
+    "textLeft": 82,
+    "captionTop": 633,
+    "captionBottom": 657,
+    "screenTop": 198,
+    "screenBottom": 565,
+    "screenH": 367,
+    "pagesBottom": 565,
+    "photoTop": 158,
+    "photoH": 546,
+    "lastLabel": {
+     "t": 516.796875,
+     "bottom": 541
+    },
+    "innerH": 700,
+    "mask": "linear-gradient(rgb(0, 0, 0) 420.42px, rgba(0, 0, 0, 0) 466.668px)",
+    "gapTextToScreen": 24,
+    "visibleScreenBottom": 565
+   },
+   {
+    "textBottom": 174,
+    "textLeft": 82,
+    "captionTop": 633,
+    "captionBottom": 657,
+    "screenTop": 198,
+    "screenBottom": 565,
+    "screenH": 367,
+    "pagesBottom": 565,
+    "photoTop": 158,
+    "photoH": 546,
+    "lastLabel": {
+     "t": 516.890625,
+     "bottom": 541
+    },
+    "innerH": 700,
+    "mask": "linear-gradient(rgb(0, 0, 0) 420.42px, rgba(0, 0, 0, 0) 466.668px)",
+    "gapTextToScreen": 24,
+    "visibleScreenBottom": 565
+   },
+   {
+    "textBottom": 174,
+    "textLeft": 82,
+    "captionTop": 633,
+    "captionBottom": 657,
+    "screenTop": 198,
+    "screenBottom": 565,
+    "screenH": 367,
+    "pagesBottom": 565,
+    "photoTop": 158,
+    "photoH": 546,
+    "lastLabel": {
+     "t": 521.734375,
+     "bottom": 535
+    },
+    "innerH": 700,
+    "mask": "linear-gradient(rgb(0, 0, 0) 420.42px, rgba(0, 0, 0, 0) 466.668px)",
+    "gapTextToScreen": 24,
+    "visibleScreenBottom": 565
+   }
+  ],
+  "errs": []
+ },
+ {
+  "size": "375x600",
+  "name": "small",
+  "svh": "6px",
+  "lvh": "6.9px",
+  "states": [
+   {
+    "textBottom": 158,
+    "textLeft": 82,
+    "captionTop": 533,
+    "captionBottom": 557,
+    "screenTop": 181,
+    "screenBottom": 486,
+    "screenH": 305,
+    "pagesBottom": 486,
+    "photoTop": 148,
+    "photoH": 454,
+    "lastLabel": {
+     "t": 442.328125,
+     "bottom": 466
+    },
+    "innerH": 600,
+    "mask": "linear-gradient(rgb(0, 0, 0) 349.9px, rgba(0, 0, 0, 0) 377.356px)",
+    "gapTextToScreen": 23,
+    "visibleScreenBottom": 486
+   },
+   {
+    "textBottom": 158,
+    "textLeft": 82,
+    "captionTop": 533,
+    "captionBottom": 581,
+    "screenTop": 181,
+    "screenBottom": 486,
+    "screenH": 305,
+    "pagesBottom": 486,
+    "photoTop": 148,
+    "photoH": 454,
+    "lastLabel": {
+     "t": 441.8125,
+     "bottom": 466
+    },
+    "innerH": 600,
+    "mask": "linear-gradient(rgb(0, 0, 0) 349.9px, rgba(0, 0, 0, 0) 377.356px)",
+    "gapTextToScreen": 23,
+    "visibleScreenBottom": 486
+   },
+   {
+    "textBottom": 158,
+    "textLeft": 82,
+    "captionTop": 533,
+    "captionBottom": 557,
+    "screenTop": 181,
+    "screenBottom": 486,
+    "screenH": 305,
+    "pagesBottom": 486,
+    "photoTop": 148,
+    "photoH": 454,
+    "lastLabel": {
+     "t": 446.578125,
+     "bottom": 460
+    },
+    "innerH": 600,
+    "mask": "linear-gradient(rgb(0, 0, 0) 349.9px, rgba(0, 0, 0, 0) 377.356px)",
+    "gapTextToScreen": 23,
+    "visibleScreenBottom": 486
+   }
+  ],
+  "errs": []
+ },
+ {
+  "size": "390x664",
+  "name": "Safari",
+  "svh": "6.64px",
+  "lvh": "7.54px",
+  "states": [
+   {
+    "textBottom": 174,
+    "textLeft": 82,
+    "captionTop": 597,
+    "captionBottom": 621,
+    "screenTop": 198,
+    "screenBottom": 546,
+    "screenH": 348,
+    "pagesBottom": 546,
+    "photoTop": 160,
+    "photoH": 518,
+    "lastLabel": {
+     "t": 499.375,
+     "bottom": 523
+    },
+    "innerH": 664,
+    "mask": "linear-gradient(rgb(0, 0, 0) 398.798px, rgba(0, 0, 0, 0) 429.039px)",
+    "gapTextToScreen": 24,
+    "visibleScreenBottom": 546
+   },
+   {
+    "textBottom": 174,
+    "textLeft": 82,
+    "captionTop": 597,
+    "captionBottom": 645,
+    "screenTop": 198,
+    "screenBottom": 546,
+    "screenH": 348,
+    "pagesBottom": 546,
+    "photoTop": 160,
+    "photoH": 518,
+    "lastLabel": {
+     "t": 499.828125,
+     "bottom": 524
+    },
+    "innerH": 664,
+    "mask": "linear-gradient(rgb(0, 0, 0) 398.798px, rgba(0, 0, 0, 0) 429.039px)",
+    "gapTextToScreen": 24,
+    "visibleScreenBottom": 546
+   },
+   {
+    "textBottom": 174,
+    "textLeft": 82,
+    "captionTop": 597,
+    "captionBottom": 621,
+    "screenTop": 198,
+    "screenBottom": 546,
+    "screenH": 348,
+    "pagesBottom": 546,
+    "photoTop": 160,
+    "photoH": 518,
+    "lastLabel": {
+     "t": 504.453125,
+     "bottom": 517
+    },
+    "innerH": 664,
+    "mask": "linear-gradient(rgb(0, 0, 0) 398.798px, rgba(0, 0, 0, 0) 429.039px)",
+    "gapTextToScreen": 24,
+    "visibleScreenBottom": 546
+   }
+  ],
+  "errs": []
+ },
+ {
+  "size": "412x915",
+  "name": "Android",
+  "svh": "9.15px",
+  "lvh": "9.15px",
+  "states": [
+   {
+    "textBottom": 174,
+    "textLeft": 82,
+    "captionTop": 820,
+    "captionBottom": 844,
+    "screenTop": 251,
+    "screenBottom": 694,
+    "screenH": 444,
+    "pagesBottom": 694,
+    "photoTop": 202,
+    "photoH": 660,
+    "lastLabel": {
+     "t": 641.28125,
+     "bottom": 665
+    },
+    "innerH": 915,
+    "mask": "linear-gradient(rgb(0, 0, 0) 68%, rgba(0, 0, 0, 0) 90%)",
+    "gapTextToScreen": 77,
+    "visibleScreenBottom": 694
+   },
+   {
+    "textBottom": 174,
+    "textLeft": 82,
+    "captionTop": 820,
+    "captionBottom": 844,
+    "screenTop": 251,
+    "screenBottom": 694,
+    "screenH": 444,
+    "pagesBottom": 694,
+    "photoTop": 202,
+    "photoH": 660,
+    "lastLabel": {
+     "t": 642.046875,
+     "bottom": 666
+    },
+    "innerH": 915,
+    "mask": "linear-gradient(rgb(0, 0, 0) 68%, rgba(0, 0, 0, 0) 90%)",
+    "gapTextToScreen": 77,
+    "visibleScreenBottom": 694
+   },
+   {
+    "textBottom": 174,
+    "textLeft": 82,
+    "captionTop": 820,
+    "captionBottom": 844,
+    "screenTop": 251,
+    "screenBottom": 694,
+    "screenH": 444,
+    "pagesBottom": 694,
+    "photoTop": 202,
+    "photoH": 660,
+    "lastLabel": {
+     "t": 646.515625,
+     "bottom": 660
+    },
+    "innerH": 915,
+    "mask": "linear-gradient(rgb(0, 0, 0) 68%, rgba(0, 0, 0, 0) 90%)",
+    "gapTextToScreen": 77,
+    "visibleScreenBottom": 694
+   }
+  ],
+  "errs": []
+ },
+ {
+  "size": "412x915",
+  "name": "Android-bar56",
+  "svh": "9.15px",
+  "lvh": "9.71px",
+  "states": [
+   {
+    "textBottom": 174,
+    "textLeft": 82,
+    "captionTop": 820,
+    "captionBottom": 844,
+    "screenTop": 251,
+    "screenBottom": 694,
+    "screenH": 444,
+    "pagesBottom": 694,
+    "photoTop": 202,
+    "photoH": 660,
+    "lastLabel": {
+     "t": 641.28125,
+     "bottom": 665
+    },
+    "innerH": 915,
+    "mask": "linear-gradient(rgb(0, 0, 0) 68%, rgba(0, 0, 0, 0) 90%)",
+    "gapTextToScreen": 77,
+    "visibleScreenBottom": 694
+   },
+   {
+    "textBottom": 174,
+    "textLeft": 82,
+    "captionTop": 820,
+    "captionBottom": 844,
+    "screenTop": 251,
+    "screenBottom": 694,
+    "screenH": 444,
+    "pagesBottom": 694,
+    "photoTop": 202,
+    "photoH": 660,
+    "lastLabel": {
+     "t": 642.046875,
+     "bottom": 666
+    },
+    "innerH": 915,
+    "mask": "linear-gradient(rgb(0, 0, 0) 68%, rgba(0, 0, 0, 0) 90%)",
+    "gapTextToScreen": 77,
+    "visibleScreenBottom": 694
+   },
+   {
+    "textBottom": 174,
+    "textLeft": 82,
+    "captionTop": 820,
+    "captionBottom": 844,
+    "screenTop": 251,
+    "screenBottom": 694,
+    "screenH": 444,
+    "pagesBottom": 694,
+    "photoTop": 202,
+    "photoH": 660,
+    "lastLabel": {
+     "t": 646.515625,
+     "bottom": 660
+    },
+    "innerH": 915,
+    "mask": "linear-gradient(rgb(0, 0, 0) 68%, rgba(0, 0, 0, 0) 90%)",
+    "gapTextToScreen": 77,
+    "visibleScreenBottom": 694
+   }
+  ],
+  "errs": []
+ }
+]
