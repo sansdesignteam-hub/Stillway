@@ -168,4 +168,21 @@ import AppPhone from '../AppPhone.astro';
       width: 60px;
     }
   }
+  /* D-206 (2) M-23 follow-up: on a short phone screen the caption goes down into the free space under
+     the phone (22 px from the bottom edge instead of 50) and the wrist is gone before it: the fade
+     (AppPhone.astro) ends 8 px above the caption's top. --ap-fe is that end, in px from the photo's top. */
+  @media (max-width: 719px) and (max-height: 800px) {
+    .scene--app {
+      --ap-pcy: clamp(
+        calc(var(--ap-tb) + 16px + var(--hh) * 0.351),
+        calc(49 * var(--svh) + var(--content-top) - var(--header-h) - 8px),
+        calc(100 * var(--svh) - 87px - var(--hh) * 0.351)
+      );
+      --p-cy: var(--ap-pcy);
+      --ap-fe: max(calc(100 * var(--svh) - 75px - var(--ap-pcy) + var(--hh) * 0.409), calc(var(--hh) * 0.77 + 8px));
+    }
+    .ap__right {
+      bottom: 22px;
+    }
+  }
 </style>

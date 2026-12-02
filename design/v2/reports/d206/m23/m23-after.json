@@ -8,8 +8,8 @@
    {
     "textBottom": 158,
     "textLeft": 82,
-    "captionTop": 545,
-    "captionBottom": 569,
+    "captionTop": 573,
+    "captionBottom": 597,
     "screenTop": 181,
     "screenBottom": 517,
     "screenH": 335,
@@ -21,15 +21,15 @@
      "bottom": 495
     },
     "innerH": 640,
-    "mask": "linear-gradient(rgb(0, 0, 0) 77%, rgba(0, 0, 0, 0) 88%)",
+    "mask": "linear-gradient(rgb(0, 0, 0) 384.384px, rgba(0, 0, 0, 0) 419.954px)",
     "gapTextToScreen": 23,
     "visibleScreenBottom": 517
    },
    {
     "textBottom": 158,
     "textLeft": 82,
-    "captionTop": 545,
-    "captionBottom": 593,
+    "captionTop": 573,
+    "captionBottom": 621,
     "screenTop": 181,
     "screenBottom": 517,
     "screenH": 335,
@@ -41,15 +41,15 @@
      "bottom": 495
     },
     "innerH": 640,
-    "mask": "linear-gradient(rgb(0, 0, 0) 77%, rgba(0, 0, 0, 0) 88%)",
+    "mask": "linear-gradient(rgb(0, 0, 0) 384.384px, rgba(0, 0, 0, 0) 419.954px)",
     "gapTextToScreen": 23,
     "visibleScreenBottom": 517
    },
    {
     "textBottom": 158,
     "textLeft": 82,
-    "captionTop": 545,
-    "captionBottom": 569,
+    "captionTop": 573,
+    "captionBottom": 597,
     "screenTop": 181,
     "screenBottom": 517,
     "screenH": 335,
@@ -61,7 +61,7 @@
      "bottom": 489
     },
     "innerH": 640,
-    "mask": "linear-gradient(rgb(0, 0, 0) 77%, rgba(0, 0, 0, 0) 88%)",
+    "mask": "linear-gradient(rgb(0, 0, 0) 384.384px, rgba(0, 0, 0, 0) 419.954px)",
     "gapTextToScreen": 23,
     "visibleScreenBottom": 517
    }
@@ -77,8 +77,8 @@
    {
     "textBottom": 174,
     "textLeft": 82,
-    "captionTop": 605,
-    "captionBottom": 629,
+    "captionTop": 633,
+    "captionBottom": 657,
     "screenTop": 198,
     "screenBottom": 565,
     "screenH": 367,
@@ -90,15 +90,15 @@
      "bottom": 541
     },
     "innerH": 700,
-    "mask": "linear-gradient(rgb(0, 0, 0) 77%, rgba(0, 0, 0, 0) 88%)",
+    "mask": "linear-gradient(rgb(0, 0, 0) 420.42px, rgba(0, 0, 0, 0) 466.668px)",
     "gapTextToScreen": 24,
     "visibleScreenBottom": 565
    },
    {
     "textBottom": 174,
     "textLeft": 82,
-    "captionTop": 605,
-    "captionBottom": 629,
+    "captionTop": 633,
+    "captionBottom": 657,
     "screenTop": 198,
     "screenBottom": 565,
     "screenH": 367,
@@ -110,15 +110,15 @@
      "bottom": 541
     },
     "innerH": 700,
-    "mask": "linear-gradient(rgb(0, 0, 0) 77%, rgba(0, 0, 0, 0) 88%)",
+    "mask": "linear-gradient(rgb(0, 0, 0) 420.42px, rgba(0, 0, 0, 0) 466.668px)",
     "gapTextToScreen": 24,
     "visibleScreenBottom": 565
    },
    {
     "textBottom": 174,
     "textLeft": 82,
-    "captionTop": 605,
-    "captionBottom": 629,
+    "captionTop": 633,
+    "captionBottom": 657,
     "screenTop": 198,
     "screenBottom": 565,
     "screenH": 367,
@@ -130,7 +130,7 @@
      "bottom": 535
     },
     "innerH": 700,
-    "mask": "linear-gradient(rgb(0, 0, 0) 77%, rgba(0, 0, 0, 0) 88%)",
+    "mask": "linear-gradient(rgb(0, 0, 0) 420.42px, rgba(0, 0, 0, 0) 466.668px)",
     "gapTextToScreen": 24,
     "visibleScreenBottom": 565
    }
@@ -146,8 +146,8 @@
    {
     "textBottom": 158,
     "textLeft": 82,
-    "captionTop": 505,
-    "captionBottom": 529,
+    "captionTop": 533,
+    "captionBottom": 557,
     "screenTop": 181,
     "screenBottom": 486,
     "screenH": 305,
@@ -159,15 +159,15 @@
      "bottom": 466
     },
     "innerH": 600,
-    "mask": "linear-gradient(rgb(0, 0, 0) 77%, rgba(0, 0, 0, 0) 88%)",
+    "mask": "linear-gradient(rgb(0, 0, 0) 349.9px, rgba(0, 0, 0, 0) 377.356px)",
     "gapTextToScreen": 23,
     "visibleScreenBottom": 486
    },
    {
     "textBottom": 158,
     "textLeft": 82,
-    "captionTop": 505,
-    "captionBottom": 553,
+    "captionTop": 533,
+    "captionBottom": 581,
     "screenTop": 181,
     "screenBottom": 486,
     "screenH": 305,
@@ -179,15 +179,15 @@
      "bottom": 466
     },
     "innerH": 600,
-    "mask": "linear-gradient(rgb(0, 0, 0) 77%, rgba(0, 0, 0, 0) 88%)",
+    "mask": "linear-gradient(rgb(0, 0, 0) 349.9px, rgba(0, 0, 0, 0) 377.356px)",
     "gapTextToScreen": 23,
     "visibleScreenBottom": 486
    },
    {
     "textBottom": 158,
     "textLeft": 82,
-    "captionTop": 505,
-    "captionBottom": 529,
+    "captionTop": 533,
+    "captionBottom": 557,
     "screenTop": 181,
     "screenBottom": 486,
     "screenH": 305,
@@ -199,7 +199,7 @@
      "bottom": 460
     },
     "innerH": 600,
-    "mask": "linear-gradient(rgb(0, 0, 0) 77%, rgba(0, 0, 0, 0) 88%)",
+    "mask": "linear-gradient(rgb(0, 0, 0) 349.9px, rgba(0, 0, 0, 0) 377.356px)",
     "gapTextToScreen": 23,
     "visibleScreenBottom": 486
    }
@@ -215,8 +215,8 @@
    {
     "textBottom": 174,
     "textLeft": 82,
-    "captionTop": 569,
-    "captionBottom": 593,
+    "captionTop": 597,
+    "captionBottom": 621,
     "screenTop": 198,
     "screenBottom": 546,
     "screenH": 348,
@@ -228,15 +228,15 @@
      "bottom": 523
     },
     "innerH": 664,
-    "mask": "linear-gradient(rgb(0, 0, 0) 77%, rgba(0, 0, 0, 0) 88%)",
+    "mask": "linear-gradient(rgb(0, 0, 0) 398.798px, rgba(0, 0, 0, 0) 429.039px)",
     "gapTextToScreen": 24,
     "visibleScreenBottom": 546
    },
    {
     "textBottom": 174,
     "textLeft": 82,
-    "captionTop": 569,
-    "captionBottom": 617,
+    "captionTop": 597,
+    "captionBottom": 645,
     "screenTop": 198,
     "screenBottom": 546,
     "screenH": 348,
@@ -248,15 +248,15 @@
      "bottom": 524
     },
     "innerH": 664,
-    "mask": "linear-gradient(rgb(0, 0, 0) 77%, rgba(0, 0, 0, 0) 88%)",
+    "mask": "linear-gradient(rgb(0, 0, 0) 398.798px, rgba(0, 0, 0, 0) 429.039px)",
     "gapTextToScreen": 24,
     "visibleScreenBottom": 546
    },
    {
     "textBottom": 174,
     "textLeft": 82,
-    "captionTop": 569,
-    "captionBottom": 593,
+    "captionTop": 597,
+    "captionBottom": 621,
     "screenTop": 198,
     "screenBottom": 546,
     "screenH": 348,
@@ -268,7 +268,7 @@
      "bottom": 517
     },
     "innerH": 664,
-    "mask": "linear-gradient(rgb(0, 0, 0) 77%, rgba(0, 0, 0, 0) 88%)",
+    "mask": "linear-gradient(rgb(0, 0, 0) 398.798px, rgba(0, 0, 0, 0) 429.039px)",
     "gapTextToScreen": 24,
     "visibleScreenBottom": 546
    }
