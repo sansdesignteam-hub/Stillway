@@ -167,8 +167,8 @@ export async function createRingStage(canvas: HTMLCanvasElement): Promise<RingSt
       await gpuDone();
       return env;
     });
-  /* D-191: what only the sections below the hero need — the night env (S03), the dusk env (S05) and
-     the S06 table — comes after the ring's first frame, one after the other in idle time (they used
+  /* D-191: what only the sections below the hero need — the night env (S03) and the dusk env (S05)
+     — comes after the ring's first frame, one after the other in idle time (they used
      to start on timers, 0.3 / 0.9 / 2.5 s into the ring's own loading, and competed with it). Each is
      cheap for the main thread now: decoded in a worker, uploaded in strips. Loading them only once the
      visitor moves was tried and dropped: on a real GPU the prefiltering and the mipmaps then cost two
@@ -188,8 +188,6 @@ export async function createRingStage(canvas: HTMLCanvasElement): Promise<RingSt
     }
     closeExr();
     performance.mark('stillway:envs-done');
-    await idleTurn();
-    loadTable();
   };
   lateAssets();
   scene.environment = blends[0] ?? envs.paper ?? null;
@@ -950,124 +948,6 @@ export async function createRingStage(canvas: HTMLCanvasElement): Promise<RingSt
     if (hz > 0 && isFinite(rin)) SEAT.uBand.value.set(hz, rin);
   }
 
-  /* S06 pine table (D-146, HANDOFF-s06-table.md). Its own scene and lights, drawn before the ring with
-     the same camera (depth cleared in between: the ring is always in front), so the warm key +
-     hemisphere fill light only the wood and the ring looks exactly as before. Loaded lazily after the ring; until then (and without WebGL) the
-     CSS table in Details.astro shows. Contact shadow: two soft planes on the top surface under the
-     ring (a tight one at the touch point, a wider one back-right like the review render). */
-  const tableScene = new THREE.Scene();
-  const tableRoot = new THREE.Group();
-  tableScene.add(tableRoot);
-  const tableKey = new THREE.DirectionalLight(0xffe6c7, 2.8);
-  tableKey.position.set(-600, 900, 700);
-  tableScene.add(tableKey, tableKey.target, new THREE.HemisphereLight(0xfff1dc, 0xd9ccb8, 0.75));
-  const shadowTex = (() => {
-    const cv = document.createElement('canvas');
-    cv.width = cv.height = 128;
-    const g = cv.getContext('2d')!;
-    const grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-    grd.addColorStop(0, 'rgba(0,0,0,1)');
-    grd.addColorStop(0.5, 'rgba(0,0,0,0.35)');
-    grd.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = grd;
-    g.fillRect(0, 0, 128, 128);
-    return new THREE.CanvasTexture(cv);
-  })();
-  const shadowPlane = (o: number) => {
-    const m = new THREE.Mesh(
-      new THREE.PlaneGeometry(1, 1),
-      new THREE.MeshBasicMaterial({ map: shadowTex, color: 0x231f20, transparent: true, opacity: o, depthWrite: false, toneMapped: false }),
-    );
-    m.rotation.x = -Math.PI / 2;
-    m.renderOrder = 1;
-    tableScene.add(m);
-    return m;
-  };
-  const contactTight = shadowPlane(0.35);
-  const contactWide = shadowPlane(0.16);
-  let table: THREE.Object3D | null = null;
-  const tableMats: THREE.MeshStandardMaterial[] = [];
-  let tableLoading = false;
-  /** D-191: one texture to the GPU in strips of 128 rows, a strip per idle turn. three.js sends a
-   *  texture in one call: for a 2048 px map that is 16 MB handed to the GPU inside a single task, 25–60 ms
-   *  with a real GPU and more with a software one. Here three.js still creates the texture (storage,
-   *  format, filtering, anisotropy) but is told the pixels are not ready; the same pixels then go up
-   *  row band by row band and the mipmaps are built at the end, as three.js would. Anything unusual
-   *  (no ImageBitmap, another format) takes the normal single upload. */
-  const stripUpload = async (t: THREE.Texture) => {
-    const img = t.image as ImageBitmap;
-    const gl = renderer.getContext() as WebGL2RenderingContext;
-    const ROWS = 128;
-    const plain = typeof ImageBitmap !== 'undefined' && img instanceof ImageBitmap && !!gl.texStorage2D && t.format === THREE.RGBAFormat && t.type === THREE.UnsignedByteType && !t.mipmaps?.length && img.height > ROWS && img.width <= renderer.capabilities.maxTextureSize && img.height <= renderer.capabilities.maxTextureSize;
-    const whole = async () => {
-      await new Promise<void>((next) => idle(() => next()));
-      t.source.dataReady = true;
-      renderer.initTexture(t);
-    };
-    if (!plain) return whole();
-    const strips: Array<[number, ImageBitmap]> = [];
-    try {
-      // cut by the browser off the main thread; same options as GLTFLoader's own bitmaps
-      for (let y = 0; y < img.height; y += ROWS)
-        strips.push([y, await createImageBitmap(img, 0, y, img.width, Math.min(ROWS, img.height - y), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })]);
-    } catch {
-      return whole();
-    }
-    t.source.dataReady = false;
-    renderer.initTexture(t); // storage and parameters only
-    t.source.dataReady = true;
-    const glTex = renderer.properties.get(t).__webglTexture;
-    if (!glTex) {
-      t.needsUpdate = true;
-      return whole();
-    }
-    for (const [y, strip] of strips) {
-      await new Promise<void>((next) => idle(() => next()));
-      renderer.state.bindTexture(gl.TEXTURE_2D, glTex);
-      renderer.state.pixelStorei(gl.UNPACK_ALIGNMENT, t.unpackAlignment);
-      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, gl.RGBA, gl.UNSIGNED_BYTE, strip);
-      strip.close();
-    }
-    renderer.state.bindTexture(gl.TEXTURE_2D, glTex);
-    if (t.generateMipmaps) gl.generateMipmap(gl.TEXTURE_2D);
-    renderer.state.unbindTexture();
-  };
-  const loadTable = () => {
-    if (tableLoading) return;
-    tableLoading = true;
-    new GLTFLoader()
-      .loadAsync(RING_MODEL.tableUrl)
-      .then((g) => {
-        const tbl = g.scene;
-        tbl.traverse((o) => {
-          if (!o.isMesh) return;
-          const m = o.material as THREE.MeshStandardMaterial;
-          for (const t of [m.map, m.roughnessMap, m.metalnessMap, m.normalMap]) if (t) t.anisotropy = maxAnisotropy;
-          m.transparent = true; // fades with S06 (opacity set per frame)
-          tableMats.push(m);
-        });
-        // QA27 G-19: its textures go to the GPU now, in idle time, not in the frame S06 enters.
-        // D-191: and in strips (see stripUpload); the table joins the scene once they are all there
-        const texs = [...new Set(tableMats.flatMap((m) => [m.map, m.roughnessMap, m.metalnessMap, m.normalMap]).filter(Boolean))] as THREE.Texture[];
-        const up = async () => {
-          for (const t of texs) await stripUpload(t);
-          await gpuDone();
-          table = tbl;
-          tableRoot.add(tbl);
-          document.documentElement.classList.add('table-ready');
-          performance.mark('stillway:table-done');
-          lastTableKey = '';
-          lateAsset();
-        };
-        return up();
-      })
-      .catch(() => {
-        /* the CSS table stays */
-      });
-  };
-  // D-191: loaded after the late environments (lateAssets above)
-  let lastTableKey = '';
-
   /* S08: window A lit in the three mode colours (D-062), a soft flare sprite and the coloured bounce
      on the inner band (point light). Placed at the LED mesh centre, nudged toward the ring axis. */
   const LED_COLS = [new THREE.Color('#34E07A'), new THREE.Color('#3B8CFF'), new THREE.Color('#A06BFF')];
@@ -1182,8 +1062,7 @@ export async function createRingStage(canvas: HTMLCanvasElement): Promise<RingSt
   /* QA27 G-19: a light at intensity 0 adds nothing to the picture but is still evaluated for every
      pixel of the ring (ten directional lights, most of them dark in any one section), so dark lights
      are taken out of the scene. That changes the shader variant three.js picks (light counts), and a
-     new variant compiled in the middle of a scroll is a dropped frame (measured: S01 → S02, the S06
-     table), so `prewarm` walks the story's poses once after load, in idle time, and compiles every
+     new variant compiled in the middle of a scroll is a dropped frame (measured: S01 → S02), so `prewarm` walks the story's poses once after load, in idle time, and compiles every
      variant before it is needed. */
   /* D-195 M-21: superseded — the lights stay in the scene and the shader skips the dark ones (see the
      lights_fragment_begin patch above); the prewarm below now also draws each program once. */
@@ -1291,31 +1170,6 @@ export async function createRingStage(canvas: HTMLCanvasElement): Promise<RingSt
       SEAT.uToRing.value.copy(_ringW).invert();
       if (!zDown) SEAT.uToRing.value.premultiply(_m.makeScale(1, 1, -1));
     }
-    // S06 table: scale = ring px per metre, origin at the contact line, x 0 = middle of the screen
-    const tk = `${p.table.toFixed(3)}|${p.tableD.toFixed(1)}|${p.tableY.toFixed(4)}|${W}x${H}`;
-    tableRoot.visible = p.table > 0.002;
-    if (tableRoot.visible && tk !== lastTableKey) {
-      lastTableKey = tk;
-      const s = p.tableD / 0.02384;
-      tableRoot.scale.setScalar(s);
-      tableRoot.position.set(0, p.tableY * H, 0);
-      tableMats.forEach((m) => (m.opacity = Math.min(1, p.table)));
-    }
-    if (tableRoot.visible) {
-      // contact shadows follow the ring on the top surface (just above it, in table space)
-      const ux = pivot.position.x;
-      const y = p.tableY * H + 0.15;
-      const D = p.tableD;
-      contactTight.position.set(ux, y, 0);
-      contactTight.scale.set(0.55 * D, 0.32 * D, 1);
-      contactWide.position.set(ux + 0.12 * D, y, -0.3 * D);
-      contactWide.scale.set(1.15 * D, 0.9 * D, 1);
-      const so = Math.max(0, p.tableShadow) * Math.min(1, p.table);
-      (contactTight.material as THREE.MeshBasicMaterial).opacity = 0.35 * so;
-      (contactWide.material as THREE.MeshBasicMaterial).opacity = 0.16 * so;
-      contactTight.visible = contactWide.visible = so > 0.003;
-    }
-
     // finish: brushed → polished (V1)
     const finKey = `${p.gloss}|${p.custom.toFixed(3)}|${p.finA}|${p.finB}|${p.finT.toFixed(3)}`;
     if (finKey !== lastFin) {
@@ -1483,21 +1337,6 @@ export async function createRingStage(canvas: HTMLCanvasElement): Promise<RingSt
 
   const render = () => {
     if (lastAlpha <= 0.001 || !W) return;
-    if (table && tableRoot.visible) {
-      // the table first (its own lights), then the ring over it in the same depth buffer
-      tableScene.environment = scene.environment;
-      tableScene.environmentIntensity = 1;
-      renderer.autoClear = false;
-      renderer.clear();
-      renderer.render(tableScene, camera);
-      // the ring is always in front of the table: it stands on the top surface or falls beside the
-      // right edge, never behind it, and while it comes in from S05 (still large) it must never cut
-      // into the wood
-      renderer.clearDepth();
-      renderer.render(scene, camera);
-      renderer.autoClear = true;
-      return;
-    }
     renderer.render(scene, camera);
   };
 
@@ -1511,7 +1350,7 @@ export async function createRingStage(canvas: HTMLCanvasElement): Promise<RingSt
     if (bounce.visible) point++;
     if (hemi.visible) hemiN++;
     if (desk.visible && deskHemi.visible) hemiN++;
-    return [dir, point, hemiN, desk.visible ? 1 : 0, scene.environment?.uuid ?? '', (band as any)?.clearcoat > 0 ? 1 : 0, ledMain?.toneMapped ? 0 : 1, ledPower?.toneMapped ? 0 : 1, finger.visible ? 1 : 0, flare.visible ? 1 : 0, table && tableRoot.visible ? 1 : 0, tableRoot.visible && contactTight.visible ? 1 : 0].join('|');
+    return [dir, point, hemiN, desk.visible ? 1 : 0, scene.environment?.uuid ?? '', (band as any)?.clearcoat > 0 ? 1 : 0, ledMain?.toneMapped ? 0 : 1, ledPower?.toneMapped ? 0 : 1, finger.visible ? 1 : 0, flare.visible ? 1 : 0].join('|');
   };
   /** everything three.js draws in a scene (hidden objects too: they show in some other pose) */
   const drawables = (root: THREE.Object3D) => {
@@ -1522,19 +1361,13 @@ export async function createRingStage(canvas: HTMLCanvasElement): Promise<RingSt
   /** D-191: the programs of ONE object for the scene as it stands (lights, env, shadow), not of the
    *  whole scene at once: building the shader source of every material in one go was a 50–60 ms task
    *  on a phone. The result is the same program three.js would build when it draws the object. */
-  const compileOne = (o: THREE.Object3D, inTable: boolean) => {
-    if (inTable) {
-      tableScene.environment = scene.environment;
-      tableScene.environmentIntensity = 1;
-      renderer.compile(o, camera, tableScene);
-    } else renderer.compile(o, camera, scene);
-  };
+  const compileOne = (o: THREE.Object3D) => renderer.compile(o, camera, scene);
   const warmed = new Set<string>();
   let warmQueue: Pose[] = [];
   let warmBusy = false;
   /** the variant being prepared: its pose, the objects still to compile, then its programs still to be
    *  used for the first time */
-  let warmJob: { p: Pose; todo: Array<[THREE.Object3D, boolean]>; firsts: any[] } | null = null;
+  let warmJob: { p: Pose; todo: THREE.Object3D[]; firsts: any[] } | null = null;
   /** D-195 M-21: programs that have been drawn once. `renderer.compile` only translates and links a
    *  program; the GPU builds its pipeline at the first draw, and three.js asks the program its uniforms
    *  and attributes then — that first draw was happening in the frame the section came in. */
@@ -1579,16 +1412,15 @@ export async function createRingStage(canvas: HTMLCanvasElement): Promise<RingSt
             if (warmed.has(key)) continue;
             warmed.add(key);
             scene.updateMatrixWorld();
-            warmJob = { p, todo: drawables(scene).map((o) => [o, false]), firsts: [] };
-            if (table && tableRoot.visible) for (const o of drawables(tableScene)) warmJob.todo.push([o, true]);
+            warmJob = { p, todo: drawables(scene), firsts: [] };
           } while (!warmJob && more());
           if (!warmJob) break;
         }
         const next = warmJob.todo.pop();
         if (next) {
-          compileOne(next[0], next[1]);
+          compileOne(next);
           // only what this variant draws: a hidden object's program for this state is never used
-          if (shown(next[0])) for (const pr of programsOf(next[0])) if (!drawn.has(pr) && !warmJob.firsts.includes(pr)) warmJob.firsts.push(pr);
+          if (shown(next)) for (const pr of programsOf(next)) if (!drawn.has(pr) && !warmJob.firsts.includes(pr)) warmJob.firsts.push(pr);
         } else if (warmJob.firsts.length) {
           // linked on the GPU's own thread where the browser can: wait for it without blocking, then
           // the program's first use (its uniform and attribute look-ups) one program per turn
@@ -1622,7 +1454,7 @@ export async function createRingStage(canvas: HTMLCanvasElement): Promise<RingSt
     warmQueue = poses.slice().reverse(); // from the top of the page down
     if (!warmBusy) (warmBusy = true), idle(warmStep);
   };
-  /** an asset that arrived late (night / dusk env, the table) brings new variants: go round again */
+  /** an asset that arrived late (night / dusk env) brings new variants: go round again */
   lateAsset = () => {
     if (warmAll.length) prewarm(warmAll);
   };

@@ -1,65 +1,46 @@
 ---
 /**
- * S06 Product details — 21:00 · Paper (D-144; Figma Design 06 State 1–4 40004263:662 / :710 / :752 /
- * :794 and 06 · Tangan & ring A–C 40004325:3298 / :3333 / :3368).
- *  - States 1–3: the ring stands upright, opening to the camera, and rolls left → right on a light
- *    pine table whose right edge is the middle of the screen, turning by the distance, two faint
- *    motion ghosts behind it. Headline, then the two steps, top left; a 4-step progress bar.
- *  - At the edge it tips over and falls (oryzo.ai): turning as it drops, slowing near the finger.
- *  - Hand A–C: the hand photo A-1 (no ring, D-133) rises from below the screen — its cut bottom is
- *    always below the viewport and melted into Paper — the ring slides onto the finger to the seat
- *    (s06-pose.json) (D-157: no finish tag beside it), "Then, it just fit." centred on top.
- * The table is the 3D Designer's pine table GLB in the ring stage (D-146, stage.ts); the CSS table here
- * stands in until it has loaded and without WebGL.
+ * S06 Product details — 21:00 · Paper (D-208; approved mockups design/v2/mockups/s06-video/).
+ * One video played by the scroll: the ring on the table → it falls off the edge → it goes onto the
+ * finger. It replaces the 3D ring, the hand photo, the table model and the 4-step progress of
+ * D-144 … D-192 (kept in web-v2/_archive/s06-3d/ with the rollback steps).
+ *  - desktop: the video covers the whole screen behind the copy; copy top left;
+ *  - phones: the 4:5 crop sits on the bottom edge, full width, its top 30 % melting into Paper along
+ *    a smootherstep curve; copy centred above it.
+ * The video file is not in the markup: details.ts picks ONE source (AV1 or H.264, desktop or phone)
+ * and starts loading it one section before S06. Until it can show a frame — and if it never can —
+ * the still of its first frame stands in; reduced motion shows the last frame and no video.
  * Motion: scripts/sections/details.ts.
  */
-import Img from '../Img.astro';
 import { details as d } from '../../content/copy';
-import hand from '../../../../design/assets/v2/A-1-hand-left-alpha.png';
-import ringed from '../../../../design/assets/v2/A-1b-hand-with-ring.png';
 ---
 
 <section class="scene scene--details" data-scene="details" aria-labelledby="details-title">
   <div class="scene__back">
-    <!-- Figma "Meja kayu (tepi di x=720)": top face from y 600, right edge at the middle -->
-    <div class="det__table" data-d-table data-a aria-hidden="true">
-      <i class="det__wall"></i>
-      <i class="det__wood"></i>
-      <i class="det__back"></i>
-      <i class="det__hi"></i>
-      <i class="det__side"></i>
-      <i class="det__drop"></i>
-      <i class="det__shadow" data-d-shadow></i>
-    </div>
-    <div class="det__card" data-d-card data-a>
-      <div class="det__hand" data-d-hand>
-        <Img src={hand} alt={d.alt.hand} sizes="(max-width: 719px) 60vw, 40vw" widths={[400, 579]} defer fallbackFormat="png" class="det__img" />
-        <div class="det__ringed" data-d-ringed aria-hidden="true">
-          <Img src={ringed} alt="" sizes="(max-width: 719px) 120vw, 90vw" widths={[800, 1254]} defer class="det__img" />
-        </div>
-      </div>
+    <div class="det__media" data-d-media data-a aria-hidden="true">
+      <!-- held back like every deferred picture (scripts/lazy.ts): fetched two sections ahead -->
+      <picture>
+        <source data-srcset="/s06/s06-mobile-first.webp" media="(max-aspect-ratio: 1/1)" width="720" height="900" data-d-still="mobile" />
+        <img class="det__still" data-src="/s06/s06-desktop-first.webp" alt="" width="1920" height="1080" decoding="async" data-d-still="desktop" />
+      </picture>
+      <video class="det__video" data-d-video muted playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="none" tabindex="-1"></video>
     </div>
   </div>
 
-  <img class="ring-fallback det__fb" data-src="/ring-fallback/fb-s02-polished.webp" alt="" width="1024" height="1024" data-ring-fallback data-fb-range="0,6" data-d-fb data-a loading="lazy" decoding="async" />
-
   <div class="scene__front">
-    <p class="sr-only">{d.alt.ring}</p>
+    <p class="sr-only">{d.alt.ring} {d.alt.hand}</p>
     <h2 id="details-title" class="det__head" data-d-head data-a>{d.headline}</h2>
     {
       d.steps.map((s, i) => (
         <div class="det__step" data-d-step={i} data-a>
-          <h3 class="det__stitle">{s.title}</h3>
+          <h3 class="det__title">{s.title}</h3>
           <p class="det__body">{s.body}</p>
         </div>
       ))
     }
-    <div class="det__fits" data-d-fits data-a>
-      <h3 class="det__fhead">{d.fits.title}</h3>
-      <p class="det__fbody">{d.fits.body}</p>
-    </div>
-    <div class="det__progress" data-d-progress data-a aria-hidden="true">
-      {[0, 1, 2, 3].map(() => <i data-d-tick></i>)}
+    <div class="det__step det__step--fits" data-d-fits data-a>
+      <h3 class="det__title">{d.fits.title}</h3>
+      <p class="det__body">{d.fits.body}</p>
     </div>
   </div>
 </section>
@@ -67,140 +48,37 @@ import ringed from '../../../../design/assets/v2/A-1b-hand-with-ring.png';
 <style>
   .scene--details {
     color: var(--ink);
-    /* set by details.ts from the viewport */
-    --hx: 60vw;
-    --hy: calc(50 * var(--lvh));
-    --hs: 0.8;
-    --tip: calc(48 * var(--svh)); /* the fingertip's height on phones */
-    --ty: calc(66.7 * var(--lvh)); /* table top (Figma y 600 of 900) */
-    --tx: 50vw; /* table right edge (Figma x 720) */
   }
-  /* temporary table: a light pine top seen from above, a lit right edge with a darker side and its
-     shadow, a soft wall shadow on the back edge (Figma layers, colours as tokens) */
-  /* D-146: once the pine table GLB is in the ring stage (html.table-ready), this CSS table is only the
-     stand-in for no WebGL / reduced motion */
-  :global(html.table-ready) .det__table {
-    display: none;
-  }
-  .det__table {
-    position: absolute;
-    left: 0;
-    top: calc(var(--ty) - 30px);
-    width: calc(var(--tx) + 30px);
-    bottom: -2px;
-  }
-  .det__table i {
-    position: absolute;
-  }
-  .det__wall {
-    left: 0;
-    top: 0;
-    width: var(--tx);
-    height: 30px;
-    background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--ink) 6%, transparent));
-  }
-  .det__wood {
-    left: 0;
-    top: 30px;
-    width: var(--tx);
-    bottom: 0;
-    background:
-      repeating-linear-gradient(
-        180deg,
-        color-mix(in srgb, var(--wood-grain) 0%, transparent) 0px,
-        color-mix(in srgb, var(--wood-grain) 18%, transparent) 2px,
-        color-mix(in srgb, var(--wood-grain) 0%, transparent) 5px,
-        color-mix(in srgb, var(--wood-grain) 0%, transparent) 11px,
-        color-mix(in srgb, var(--wood-grain) 10%, transparent) 13px,
-        color-mix(in srgb, var(--wood-grain) 0%, transparent) 17px
-      ),
-      linear-gradient(to bottom, var(--wood-top-far), var(--wood-top));
-  }
-  .det__back {
-    left: 0;
-    top: 30px;
-    width: var(--tx);
-    height: 1px;
-    background: color-mix(in srgb, var(--wood-side) 35%, transparent);
-  }
-  .det__hi {
-    left: calc(var(--tx) - 2px);
-    top: 30px;
-    width: 2px;
-    bottom: 0;
-    background: color-mix(in srgb, var(--white) 70%, transparent);
-  }
-  .det__side {
-    left: var(--tx);
-    top: 30px;
-    width: 6px;
-    bottom: 0;
-    background: var(--wood-side);
-  }
-  .det__drop {
-    left: calc(var(--tx) + 6px);
-    top: 30px;
-    width: 30px;
-    bottom: 0;
-    background: linear-gradient(to right, color-mix(in srgb, var(--ink) 14%, transparent), transparent);
-  }
-  /* Figma "Contact shadow": Ink 35% → 12% → 0 under the ring, follows it (details.ts) */
-  .det__shadow {
-    left: 0;
-    top: 0;
-    width: 300px;
-    height: 30px;
-    border-radius: 50%;
-    background: radial-gradient(
-      closest-side,
-      color-mix(in srgb, var(--ink) 35%, transparent),
-      color-mix(in srgb, var(--ink) 12%, transparent) 50%,
-      transparent 100%
-    );
-    will-change: transform, opacity;
-  }
-  /* the hand layer; 06 → 07 slides it down and fades it (D-192; no card, D-147) */
-  .det__card {
+  /* desktop: the whole screen (the stage is 100lvh tall) */
+  .det__media {
     position: absolute;
     inset: 0;
+    will-change: opacity;
   }
-  /* A-1 (579 × 1198). Its bottom (the cut at the wrist) is always placed below the viewport by
-     details.ts; on top of that its lowest 14% melts into Paper, so no cut can ever show */
-  .det__hand {
+  .det__media :global(picture),
+  .det__still,
+  .det__video {
     position: absolute;
-    left: var(--hx);
-    top: var(--hy);
-    width: calc(579px * var(--hs));
-    height: calc(1198px * var(--hs));
-    -webkit-mask-image: linear-gradient(to bottom, #000 86%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 86%, transparent 100%);
-    will-change: transform;
-  }
-  .det__hand :global(picture),
-  .det__hand :global(img) {
+    inset: 0;
     display: block;
     width: 100%;
     height: 100%;
   }
-  /* A-1b (same hand with the ring, crop offset 50, 56): only the ring area, no WebGL / reduced */
-  .det__ringed {
-    position: absolute;
-    left: calc(-50px * var(--hs));
-    top: calc(-56px * var(--hs));
-    width: calc(1254px * var(--hs));
-    height: calc(1254px * var(--hs));
+  .det__still,
+  .det__video {
+    object-fit: cover;
+    object-position: 50% 50%;
+  }
+  /* the video shows once it has a frame to show (details.ts); until then the still under it does */
+  .det__video {
     opacity: 0;
-    -webkit-mask-image: radial-gradient(ellipse 8% 5.2% at 31.3% 33.1%, #000 62%, transparent 100%);
-    mask-image: radial-gradient(ellipse 8% 5.2% at 31.3% 33.1%, #000 62%, transparent 100%);
+    pointer-events: none;
   }
-  /* reduced motion / no WebGL: a polished still on the table (states 1–3) */
-  .det__fb {
-    left: var(--fbx);
-    top: var(--fby);
-    width: var(--fbw);
-    translate: none;
+  .det__video.is-ready {
+    opacity: 1;
   }
-  /* Heading/Heading 1, top left (Figma Content pt 144, 400 / 380 px boxes) */
+
+  /* copy: top left (mockup: left = margin, top = content top) */
   .det__head,
   .det__step {
     position: absolute;
@@ -208,7 +86,7 @@ import ringed from '../../../../design/assets/v2/A-1b-hand-with-ring.png';
     top: var(--content-top);
   }
   .det__head,
-  .det__stitle {
+  .det__title {
     font-weight: var(--w-heading);
     font-size: var(--t-heading-1-size);
     line-height: var(--t-heading-1-lh);
@@ -217,59 +95,19 @@ import ringed from '../../../../design/assets/v2/A-1b-hand-with-ring.png';
   .det__head {
     width: min(7.15em, calc(100vw - 2 * var(--margin)));
   }
-  /* Figma 380 px; Hanken Grotesk runs a little wider here, 440 keeps each step title on one line */
+  /* 640 px column: the paragraphs of states 2 and 3 are two balanced lines, state 5 one line */
   .det__step {
-    width: min(440px, calc(100vw - 2 * var(--margin)));
+    width: min(640px, calc(100vw - 2 * var(--margin)));
     display: grid;
     gap: 20px;
   }
   /* Paragraph/Medium, Stone */
-  .det__body,
-  .det__fbody {
+  .det__body {
     font-size: var(--t-para-md-size);
     line-height: var(--t-para-md-lh);
     letter-spacing: var(--t-para-md-ls);
     color: var(--stone);
-  }
-  /* "Then, it just fit." centred on top (Figma Content pt 120, gap 20) */
-  .det__fits {
-    position: absolute;
-    left: var(--margin);
-    right: var(--margin);
-    top: var(--content-top);
-    display: grid;
-    justify-items: center;
-    gap: 20px;
-    text-align: center;
-  }
-  .det__fhead {
-    font-weight: var(--w-heading);
-    font-size: var(--t-heading-1-size);
-    line-height: var(--t-heading-1-lh);
-    letter-spacing: var(--t-heading-1-ls);
-  }
-  .det__fbody {
-    max-width: 520px;
-  }
-  /* 4-step progress, bottom left (Figma: active 32 px Ink, others 12 px line) */
-  .det__progress {
-    position: absolute;
-    left: var(--margin);
-    bottom: var(--content-bottom);
-    display: flex;
-    gap: 8px;
-  }
-  .det__progress i {
-    display: block;
-    height: 3px;
-    width: 12px;
-    border-radius: 2px;
-    background: var(--line);
-    transition: width 0.4s var(--ease-out), background-color 0.4s;
-  }
-  .det__progress i.is-on {
-    width: 32px;
-    background: var(--ink);
+    text-wrap: balance;
   }
   .sr-only {
     position: absolute;
@@ -278,25 +116,89 @@ import ringed from '../../../../design/assets/v2/A-1b-hand-with-ring.png';
     overflow: hidden;
     clip-path: inset(50%);
   }
-  @media (max-width: 719px) {
+
+  /* a phone on its side: a short, wide screen. The copy keeps to the left of the ring */
+  @media (min-aspect-ratio: 1/1) and (max-height: 480px) {
+    .det__step {
+      width: min(640px, 36vw);
+      gap: var(--space-2);
+    }
+  }
+  /* upright screens (phones; also a tablet held upright or a narrow window): the 4:5 crop. The same
+     query picks the file in details.ts. A phone on its side keeps the layout above. */
+  @media (max-aspect-ratio: 1/1) {
+    /* the 4:5 video, full width, its bottom on the bottom edge of the visible screen (svh); never
+       taller than the room under the navbar (landscape phones). The box itself runs on to the bottom
+       of the stage (lvh): where the browser's toolbar covers the page (iPhone: lvh > svh) the picture
+       continues behind it, a little enlarged (cover), instead of ending in a seam above the toolbar.
+       Where svh = lvh the box is exactly the 4:5 video. */
+    .det__media {
+      --vh6: min(125vw, calc(100 * var(--svh) - var(--header-h)));
+      inset: auto 0 0 0;
+      top: calc(100 * var(--svh) - var(--vh6));
+      /* top 30 % melts into Paper: smootherstep t³(6t² − 15t + 10) in 13 stops (mockup shoot4.mjs) */
+      --fade: linear-gradient(
+        to bottom,
+        rgb(0 0 0 / 0) 0%,
+        rgb(0 0 0 / 0.0053) 2.5%,
+        rgb(0 0 0 / 0.0355) 5%,
+        rgb(0 0 0 / 0.1035) 7.5%,
+        rgb(0 0 0 / 0.2099) 10%,
+        rgb(0 0 0 / 0.3466) 12.5%,
+        rgb(0 0 0 / 0.5) 15%,
+        rgb(0 0 0 / 0.6534) 17.5%,
+        rgb(0 0 0 / 0.7901) 20%,
+        rgb(0 0 0 / 0.8965) 22.5%,
+        rgb(0 0 0 / 0.9645) 25%,
+        rgb(0 0 0 / 0.9947) 27.5%,
+        #000 30%
+      );
+      -webkit-mask-image: var(--fade);
+      mask-image: var(--fade);
+    }
+    .det__still,
+    .det__video {
+      object-position: 50% 100%;
+    }
+    /* copy centred, 40 px below the content top */
     .det__head,
     .det__step {
-      top: var(--content-top);
+      left: var(--margin);
       right: var(--margin);
+      top: calc(var(--content-top) + 40px);
+      width: auto;
+      text-align: center;
+      justify-items: center;
     }
+    .det__step--fits .det__body {
+      max-width: 190px;
+    }
+  }
+  /* upright and wide (tablets): the full-width 4:5 picture would be almost the whole screen and the
+     raised finger would run into the centred copy. The picture keeps its 4:5 shape but is only as
+     tall as the room under the copy, centred, and its sides melt into Paper like its top. */
+  @media (max-aspect-ratio: 1/1) and (min-width: 720px) {
+    .det__media {
+      --vh6: min(125vw, calc(100 * var(--svh) - var(--content-top) - 220px));
+      left: 50%;
+      right: auto;
+      width: calc(0.8 * var(--vh6));
+      margin-left: calc(-0.4 * var(--vh6));
+      --sides: linear-gradient(to right, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.1035) 3%, rgb(0 0 0 / 0.5) 6%, rgb(0 0 0 / 0.8965) 9%, #000 12%, #000 88%, rgb(0 0 0 / 0.8965) 91%, rgb(0 0 0 / 0.5) 94%, rgb(0 0 0 / 0.1035) 97%, rgb(0 0 0 / 0) 100%);
+      -webkit-mask-image: var(--fade), var(--sides);
+      mask-image: var(--fade), var(--sides);
+      -webkit-mask-composite: source-in;
+      mask-composite: intersect;
+    }
+    .det__head,
     .det__step {
-      gap: var(--space-2);
+      left: 50%;
+      right: auto;
+      width: min(640px, calc(100vw - 2 * var(--margin)));
+      margin-left: calc(-0.5 * min(640px, calc(100vw - 2 * var(--margin))));
     }
-    /* D-192: not right under the navbar but centred in the room above the fingertip (16 px of it kept
-       free), so there is no big gap between the text and the hand */
-    .det__fits {
-      top: var(--content-top);
-      height: calc(var(--tip) - var(--space-4) - var(--content-top));
-      align-content: safe center;
-      gap: var(--space-2);
-    }
-    .det__progress {
-      bottom: var(--content-bottom);
+    .det__step--fits .det__body {
+      max-width: none;
     }
   }
 </style>
