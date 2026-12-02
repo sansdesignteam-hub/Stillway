@@ -42,6 +42,9 @@ import { close } from './sections/close';
 export interface SectionMotion {
   init?: (root: HTMLElement) => void;
   update?: (u: number, ctx: Ctx, root: HTMLElement) => void;
+  /** D-208: called once, when the scroll is one section away (either side): start loading what is too
+   *  heavy for page load and is not a picture (the S06 video) */
+  preload?: (ctx: Ctx) => void;
   ring?: (u: number, ctx: Ctx) => Pose;
   /** D-195 M-19: phones — content of this section is scrolling under the navbar right now (S10, S11).
    *  Asked only right after this section's update, so it answers from what that frame placed */
@@ -264,6 +267,10 @@ export function initStory(opts: { reduced: boolean; subscribe: (fn: () => void) 
       if (!it.decoded && Math.abs(i - ci) <= 1) {
         it.decoded = true;
         decodePictures(it.scene);
+        if (it.m.preload) {
+          raise(it); // its init has to have run
+          it.m.preload(ctx);
+        }
       }
       // the ring stills only where they can show: no 3D ring (yet), around the current section
       if (!ring && !it.stills && Math.abs(i - ci) <= 1) {

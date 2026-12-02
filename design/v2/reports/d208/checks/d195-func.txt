@@ -1,0 +1,36 @@
+PASS phone: the document has nothing to scroll (address bar cannot move) {"docScroll":0,"bodyScroll":0,"winY":0,"sc":42642,"canvas":[975,1865]}
+PASS phone: touch scroll moves the page 402
+PASS phone: window.scrollY stays 0 
+PASS phone: a drag that starts on the navbar scrolls the page 402 -> 198
+PASS phone: canvas buffer and viewport units unchanged while scrolling 975,1865,746,7.46px | 975,1865,746,7.46px
+PASS phone: page does not scroll under the open menu 
+PASS phone: menu link lands on its section 19396 vs 19396
+FAIL phone: URL hash follows the section 
+FAIL phone: reload keeps the scroll position 0 vs 19396
+PASS phone: theme-color follows the section hero #0c0906, why #f7f5f0, sleep #0c0906, details #f7f5f0, specs #efe6db, close #0c0906
+PASS phone: no page errors 
+FAIL phone: deep link #finishes opens on the section 0 vs 38344
+PASS desktop: wheel scrolls (Lenis on the wrapper) 1140
+PASS desktop: wheel over the navbar scrolls 1140 -> 2280
+PASS desktop: Lenis smooths the wheel 
+PASS desktop: Space scrolls a page 788
+PASS desktop: ArrowDown scrolls 788 -> 828
+PASS desktop: Shift+Space scrolls back 828 -> 40
+PASS desktop: End goes to the end 52290 / 52290
+PASS desktop: Home goes to the top 
+PASS desktop: navbar link lands on its section 39420 vs 39420
+PASS desktop: progress marker lands on its section 9180 vs 9180
+PASS desktop: progress marks the current section 
+PASS desktop: logo returns to the top 
+PASS desktop: FAQ link shows the questions {"x":480,"y":449.8203125,"vis":true}
+PASS desktop: FAQ accordion opens 
+     footer focus 51030 -> 51930
+PASS desktop: keyboard focus in the footer brings the footer into view 51930 / 52290
+PASS desktop: the wrapper is not a tab stop 
+PASS desktop: no page errors 
+PASS reduced motion: native wheel scroll in the wrapper 900
+PASS reduced motion: navbar link lands on its section 23400 vs 23400
+PASS reduced motion: html.reduced, no Lenis 
+PASS no JS: the page is a plain scrolling document 
+
+30/33 passed

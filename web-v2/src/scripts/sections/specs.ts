@@ -1,7 +1,7 @@
 /**
  * S07 Specs & benefits — 21:00 · Sand → the everyday photo (D-149, Figma Design 07 State 1–7 with
  * the user's notes; Specs.astro has the layout).
- * u: -1.6..0 connection from S06 (D-192, a crossfade: the S06 hand and text leave in its first 60% —
+ * u: -1.6..0 connection from S06 (D-192, a crossfade: the S06 video and text leave in its first 60% —
  *          details.ts — then "Through the day." fades in)
  *  0     State 1  "Through the day." in the middle
  *  0 → 1 State 2  the words part and shrink to fit beside the row (D-172); the four cards scale up
@@ -26,7 +26,6 @@ import { view } from '../viewport';
 import { seg, lerp, clamp01, smooth, type Ctx } from '../anim';
 import { pose } from '../ring/poses';
 import type { SectionMotion } from '../story';
-import { detailsLeaveRing } from './details';
 
 const END = 6.6;
 /** the end: the frame starts to come up at RISE and moves 1:1 with the page */
@@ -424,7 +423,7 @@ export const specs: SectionMotion = {
     const { W, H, m, k } = L;
     const vh = vhPx || H;
     const out = seg(u, END, END + 0.3); // leaving for S08
-    const inn = seg(u, -0.62, -0.15); // D-192: fades in once the S06 hand and text have gone
+    const inn = seg(u, -0.62, -0.15); // D-192: fades in once the S06 video and text have gone
 
     /* ----- States 1–2: the words ----- */
     const split = seg(u, 0.1, 0.62); // D-172: the words are apart before the cards come in
@@ -581,6 +580,4 @@ export const specs: SectionMotion = {
   },
   // no 3D ring in S07 (it is only in the card photos)
   ring: () => pose({ x: 0.2, y: 0, w: 0.1, alpha: 0 }),
-  // 06 → 07 (D-192): the ring stays on the finger and leaves with the hand
-  ringIn: (x, ctx) => detailsLeaveRing(x, ctx),
 };

@@ -1,0 +1,4 @@
+before 1440x900 u 2.3: 0 of 13 covered | u 2.4: 14 of 26 covered | u 3.4: 12 of 25 covered | u 4.4: 13 of 25 covered
+before 375x812 u 2.3: 0 of 13 covered | u 2.4: 15 of 26 covered | u 3.4: 13 of 25 covered | u 4.4: 14 of 25 covered
+after 1440x900 u 2.3: 0 of 13 covered | u 2.4: 14 of 26 covered | u 3.4: 12 of 25 covered | u 4.4: 13 of 25 covered
+after 375x812 u 2.3: 0 of 13 covered | u 2.4: 15 of 26 covered | u 3.4: 13 of 25 covered | u 4.4: 14 of 25 covered

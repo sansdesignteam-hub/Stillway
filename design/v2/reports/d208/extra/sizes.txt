@@ -1,0 +1,9 @@
+phone-375x667: {"video":{"ready":true,"opacity":"1","error":null,"src":"s06-mobile-4x5-av1.mp4"},"still":"s06-mobile-first.webp","stillLoaded":true,"textVisible":["Then, it just fit."]} | errors: none
+phone-360x640: {"video":{"ready":true,"opacity":"1","error":null,"src":"s06-mobile-4x5-av1.mp4"},"still":"s06-mobile-first.webp","stillLoaded":true,"textVisible":["Then, it just fit."]} | errors: none
+phone-430x932: {"video":{"ready":true,"opacity":"1","error":null,"src":"s06-mobile-4x5-av1.mp4"},"still":"s06-mobile-first.webp","stillLoaded":true,"textVisible":["Then, it just fit."]} | errors: none
+phone-landscape-667x375: {"video":{"ready":true,"opacity":"1","error":null,"src":"s06-desktop-1080-av1.mp4"},"still":"s06-desktop-first.webp","stillLoaded":true,"textVisible":["Then, it just fit."]} | errors: none
+tablet-768x1024: {"video":{"ready":true,"opacity":"1","error":null,"src":"s06-mobile-4x5-av1.mp4"},"still":"s06-mobile-first.webp","stillLoaded":true,"textVisible":["Then, it just fit."]} | errors: none
+desktop-1024x768: {"video":{"ready":true,"opacity":"1","error":null,"src":"s06-desktop-1080-av1.mp4"},"still":"s06-desktop-first.webp","stillLoaded":true,"textVisible":["Then, it just fit."]} | errors: none
+desktop-1920x1080: {"video":{"ready":true,"opacity":"1","error":null,"src":"s06-desktop-1080-av1.mp4"},"still":"s06-desktop-first.webp","stillLoaded":true,"textVisible":["Then, it just fit."]} | errors: none
+tablet-820x1180: {"video":{"ready":true,"opacity":"1","error":null,"src":"s06-mobile-4x5-av1.mp4"},"still":"s06-mobile-first.webp","stillLoaded":true,"textVisible":["Then, it just fit."]} | errors: none
+tablet-landscape-1024x768: {"video":{"ready":true,"opacity":"1","error":null,"src":"s06-desktop-1080-av1.mp4"},"still":"s06-desktop-first.webp","stillLoaded":true,"textVisible":["Then, it just fit."]} | errors: none
