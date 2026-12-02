@@ -12,7 +12,7 @@
  *  > 4 to S07 (D-192, kept): the picture fades (on phones it also slides down), the copy slides up and
  *        fades, all gone at 60 % of the connection; then "Through the day." fades in (specs.ts)
  * The video: nothing is requested at page load. story.ts calls `preload` one section away; ONE file
- * is picked (AV1 if the browser says it can, else H.264; the 4:5 crop on phones) and loaded. The
+ * is picked (AV1 if the browser says it can, else H.264; the 4:5 crop on upright screens) and loaded. The
  * scroll sets a target time; a short ease follows it and writes currentTime, never faster than the
  * decoder answers (no seek is queued behind a running one), and only while the target moves — an
  * idle page does no work here. Until the first frame is decoded, and if the file never arrives, the
@@ -61,6 +61,9 @@ const LEAVE = {
   media: 0.5,
   text: 0.18,
 };
+
+/** the upright layout and the 4:5 file (Details.astro uses the same query) */
+const upright = typeof window === 'undefined' ? null : window.matchMedia('(max-aspect-ratio: 1/1)');
 
 let el: Record<string, HTMLElement | null> = {};
 let steps: HTMLElement[] = [];
@@ -156,11 +159,13 @@ function initVideo(v: HTMLVideoElement) {
   video = v;
   v.muted = true;
   v.defaultMuted = true;
-  v.addEventListener('loadeddata', () => {
-    unlock();
-    written = -1;
-    follow();
-  });
+  // metadata is all iOS loads before a first play; data is what the others have by now
+  for (const type of ['loadedmetadata', 'loadeddata'] as const)
+    v.addEventListener(type, () => {
+      unlock();
+      written = -1;
+      follow();
+    });
   // a frame at the wanted time is decoded: the video takes over from the still
   const show = () => {
     if (ready || failed || v.readyState < 2 || v.seeking) return;
@@ -212,7 +217,7 @@ export const details: SectionMotion = {
     } else if (v) initVideo(v);
   },
   preload(ctx) {
-    if (!ctx.reduced) load(ctx.mobile);
+    if (!ctx.reduced) load(!!upright?.matches);
   },
   update(u, ctx) {
     const R = ctx.reduced;
@@ -224,7 +229,7 @@ export const details: SectionMotion = {
     const inn = R ? (u >= 0 ? 1 : 0) : seg(u, -0.45, -0.05);
     const o = inn * kept;
     // desktop: the picture is the whole screen, so it only fades (a slide would show its top edge)
-    put(el.media, { o, y: ctx.mobile ? move * LEAVE.media : 0 }, ctx);
+    put(el.media, { o, y: upright?.matches ? move * LEAVE.media : 0 }, ctx);
 
     if (R) {
       // the last frame and the last state's copy
@@ -234,8 +239,8 @@ export const details: SectionMotion = {
       return;
     }
 
-    // the crop follows the layout (a window dragged across the phone breakpoint)
-    if (src && o > 0) load(ctx.mobile);
+    // the crop follows the layout (a window resized from wide to upright, a phone turned)
+    if (src && o > 0) load(!!upright?.matches);
     want = timeOf(u);
     if (o > 0 && src && Math.abs(want - written) >= 0.001) follow();
 

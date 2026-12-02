@@ -20,7 +20,7 @@ import { details as d } from '../../content/copy';
     <div class="det__media" data-d-media data-a aria-hidden="true">
       <!-- held back like every deferred picture (scripts/lazy.ts): fetched two sections ahead -->
       <picture>
-        <source data-srcset="/s06/s06-mobile-first.webp" media="(max-width: 719px)" width="720" height="900" data-d-still="mobile" />
+        <source data-srcset="/s06/s06-mobile-first.webp" media="(max-aspect-ratio: 1/1)" width="720" height="900" data-d-still="mobile" />
         <img class="det__still" data-src="/s06/s06-desktop-first.webp" alt="" width="1920" height="1080" decoding="async" data-d-still="desktop" />
       </picture>
       <video class="det__video" data-d-video muted playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="none" tabindex="-1"></video>
@@ -117,14 +117,25 @@ import { details as d } from '../../content/copy';
     clip-path: inset(50%);
   }
 
-  @media (max-width: 719px) {
-    /* the 4:5 video on the bottom edge of the visible screen (svh: the stage itself is lvh tall),
-       full width; never taller than the room under the navbar (landscape phones) */
+  /* a phone on its side: a short, wide screen. The copy keeps to the left of the ring */
+  @media (min-aspect-ratio: 1/1) and (max-height: 480px) {
+    .det__step {
+      width: min(640px, 36vw);
+      gap: var(--space-2);
+    }
+  }
+  /* upright screens (phones; also a tablet held upright or a narrow window): the 4:5 crop. The same
+     query picks the file in details.ts. A phone on its side keeps the layout above. */
+  @media (max-aspect-ratio: 1/1) {
+    /* the 4:5 video, full width, its bottom on the bottom edge of the visible screen (svh); never
+       taller than the room under the navbar (landscape phones). The box itself runs on to the bottom
+       of the stage (lvh): where the browser's toolbar covers the page (iPhone: lvh > svh) the picture
+       continues behind it, a little enlarged (cover), instead of ending in a seam above the toolbar.
+       Where svh = lvh the box is exactly the 4:5 video. */
     .det__media {
       --vh6: min(125vw, calc(100 * var(--svh) - var(--header-h)));
-      inset: auto 0 auto 0;
+      inset: auto 0 0 0;
       top: calc(100 * var(--svh) - var(--vh6));
-      height: var(--vh6);
       /* top 30 % melts into Paper: smootherstep t³(6t² − 15t + 10) in 13 stops (mockup shoot4.mjs) */
       --fade: linear-gradient(
         to bottom,
@@ -161,6 +172,33 @@ import { details as d } from '../../content/copy';
     }
     .det__step--fits .det__body {
       max-width: 190px;
+    }
+  }
+  /* upright and wide (tablets): the full-width 4:5 picture would be almost the whole screen and the
+     raised finger would run into the centred copy. The picture keeps its 4:5 shape but is only as
+     tall as the room under the copy, centred, and its sides melt into Paper like its top. */
+  @media (max-aspect-ratio: 1/1) and (min-width: 720px) {
+    .det__media {
+      --vh6: min(125vw, calc(100 * var(--svh) - var(--content-top) - 220px));
+      left: 50%;
+      right: auto;
+      width: calc(0.8 * var(--vh6));
+      margin-left: calc(-0.4 * var(--vh6));
+      --sides: linear-gradient(to right, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.1035) 3%, rgb(0 0 0 / 0.5) 6%, rgb(0 0 0 / 0.8965) 9%, #000 12%, #000 88%, rgb(0 0 0 / 0.8965) 91%, rgb(0 0 0 / 0.5) 94%, rgb(0 0 0 / 0.1035) 97%, rgb(0 0 0 / 0) 100%);
+      -webkit-mask-image: var(--fade), var(--sides);
+      mask-image: var(--fade), var(--sides);
+      -webkit-mask-composite: source-in;
+      mask-composite: intersect;
+    }
+    .det__head,
+    .det__step {
+      left: 50%;
+      right: auto;
+      width: min(640px, calc(100vw - 2 * var(--margin)));
+      margin-left: calc(-0.5 * min(640px, calc(100vw - 2 * var(--margin))));
+    }
+    .det__step--fits .det__body {
+      max-width: none;
     }
   }
 </style>
