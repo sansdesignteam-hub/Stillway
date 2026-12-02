@@ -50,6 +50,12 @@ const SITE = 'https://stillway-two.vercel.app/';
       (function () {
         var d = document.documentElement;
         d.classList.add('js');
+        // D-204: the story page always opens at the top with a clean URL. The hash goes before the body
+        // is parsed, so the browser never jumps to it; a reload does not restore a position either.
+        if (d.classList.contains('has-scroller')) {
+          history.scrollRestoration = 'manual';
+          if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+        }
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || (location.hostname === 'localhost' && location.search.indexOf('reduced-test') > -1)) {
           d.classList.add('reduced');
         } else {

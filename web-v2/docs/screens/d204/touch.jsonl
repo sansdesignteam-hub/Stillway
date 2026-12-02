@@ -1,0 +1,9 @@
+{"test":"no read during a fast swipe","pass":true,"swipes":5,"scrolled":5,"reads":0,"atMs":[]}
+{"test":"no read during a slow swipe","pass":true,"swipes":5,"scrolled":5,"reads":0,"atMs":[]}
+{"test":"no read across six swipes in a row","pass":true,"reads":0}
+{"test":"reads again once the page is still","pass":true,"reads":3}
+{"test":"held finger: one read at about 250 ms, before the long press","pass":true,"reads":[253],"heldMs":913}
+{"test":"long press over invisible text (marks removed first) selects none of it","pass":true,"presses":21,"selectedSomethingVisible":4,"invisible":[]}
+{"test":"mouse press reads at once","pass":true,"down":1,"reads":1}
+{"test":"mouse move over a still page reads","pass":true,"reads":1}
+failed 0

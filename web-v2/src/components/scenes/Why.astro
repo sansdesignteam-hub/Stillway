@@ -35,10 +35,13 @@ const split = Math.ceil(wide.length / 2) - 0; // first half moves in from the le
       {
         why.steps.slice(0, 2).map((s) => (
           <p class="why__big t-display" data-w-big data-a aria-label={s.big}>
-            {words(s.big).map((w) => (
-              <span class="w" aria-hidden="true">
-                {w.split('').map((c) => <span class="c">{c}</span>)}
-              </span>
+            {words(s.big).map((w, i) => (
+              <>
+                {i > 0 && <span class="sp" aria-hidden="true"> </span>}
+                <span class="w" aria-hidden="true">
+                  {w.split('').map((c) => <span class="c">{c}</span>)}
+                </span>
+              </>
             ))}
           </p>
         ))
@@ -48,10 +51,13 @@ const split = Math.ceil(wide.length / 2) - 0; // first half moves in from the le
       {
         why.steps.slice(0, 2).map((s) => (
           <p class="why__small" data-w-small data-a aria-label={s.small}>
-            {words(s.small).map((w) => (
-              <span class="w" aria-hidden="true">
-                {w.split('').map((c) => <span class="c">{c}</span>)}
-              </span>
+            {words(s.small).map((w, i) => (
+              <>
+                {i > 0 && <span class="sp" aria-hidden="true"> </span>}
+                <span class="w" aria-hidden="true">
+                  {w.split('').map((c) => <span class="c">{c}</span>)}
+                </span>
+              </>
             ))}
           </p>
         ))
@@ -150,6 +156,11 @@ const split = Math.ceil(wide.length / 2) - 0; // first half moves in from the le
     display: inline-block;
     white-space: nowrap;
     margin-right: 0.26em;
+  }
+  /* D-204: the space between the words, so a copy has spaces; no width (the gap is the .w margin) */
+  .sp {
+    font-size: 0;
+    line-height: 0;
   }
   .c {
     display: inline-block;

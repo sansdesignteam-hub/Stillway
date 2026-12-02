@@ -139,6 +139,9 @@ const ph = (b: string) => `image-set(url(${b}.avif) type('image/avif'), url(${b}
 
   .hero__word-inner {
     display: inline-flex;
+    /* D-204: the visible letters are one flex item each and would copy as a column; the name is in .sr-only */
+    -webkit-user-select: none;
+    user-select: none;
   }
 
   .hero__char {

@@ -11,6 +11,7 @@ import Lenis from 'lenis';
 import { gsap } from 'gsap';
 import { initStory } from './story';
 import { loadRing } from './ring';
+import { initGhost } from './ghost';
 
 declare global {
   interface Window {
@@ -57,36 +58,8 @@ export function initMotion() {
   initMenu();
   initAnchors();
   initKeys();
-  if (!initRestore(story.frame)) initDeepLink(story.frame);
-}
-
-/** D-195 M-11: the browser restores the DOCUMENT's scroll position on a reload or back / forward, not
- * the wrapper's. The position is kept for the tab and put back, so a reload stays where it was. */
-const KEEP = 'stillway:y';
-function initRestore(frame: () => void) {
-  if (!scroller) return false;
-  const save = () => {
-    try {
-      sessionStorage.setItem(KEEP, String(Math.round(scrollY())));
-    } catch {
-      /* private mode: a reload then opens on the section in the hash */
-    }
-  };
-  window.addEventListener('pagehide', save);
-  document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && save());
-  const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
-  if (!nav || nav.type === 'navigate') return false;
-  let y = 0;
-  try {
-    y = Number(sessionStorage.getItem(KEEP) ?? 0);
-  } catch {
-    return false;
-  }
-  if (!(y > 0)) return false;
-  lenis?.scrollTo(y, { immediate: true, force: true });
-  scrollToY(y);
-  frame();
-  return true;
+  initCleanUrl(story.frame);
+  initGhost();
 }
 
 /** D-195 M-11: Space, Page Up / Down, Home, End and the arrows scroll the document by default; with
@@ -117,38 +90,31 @@ function landing(target: HTMLElement) {
   return pageTop(target) + Number(target.dataset.tin ?? 0) * vh;
 }
 
-/** QA HE-06: a link that carries #section opens on that section. A reload or back / forward keeps the
- * scroll position the browser restores. */
-function initDeepLink(frame: () => void) {
-  const id = location.hash.slice(1);
-  const target = id ? document.getElementById(id) : null;
-  if (!target || !target.matches('.track, .track > span')) return;
-  const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
-  if (nav && nav.type !== 'navigate') return;
-  let moved = false; // the visitor has taken over: no more correcting
-  ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((t) => window.addEventListener(t, () => (moved = true), { once: true, passive: true }));
-  const go = () => {
-    if (moved) return;
-    const y = landing(target);
-    lenis?.scrollTo(y, { immediate: true, force: true });
-    // the wrapper too: Lenis skips a target it believes it is already at, while the native anchor
-    // jump may have moved the page since
-    scrollToY(y);
+/** D-204: the URL never carries a #section and a load always starts at the top: Base.astro strips a
+ * hash before the browser can jump to it. A hash added to the open tab (an old link typed in the
+ * address bar) is a same-page jump, so it is undone here. */
+function initCleanUrl(frame: () => void) {
+  if (!scroller) return;
+  window.addEventListener('hashchange', () => {
+    if (!location.hash) return;
+    history.replaceState(history.state, '', location.pathname + location.search);
+    lenis?.scrollTo(0, { immediate: true, force: true });
+    scrollToY(0);
     frame();
-  };
-  go();
-  // again after the browser's own jump to the anchor, which can come after load
-  const again = () => [0, 300, 800].forEach((ms) => window.setTimeout(go, ms));
-  if (document.readyState === 'complete') again();
-  else window.addEventListener('load', again, { once: true });
+  });
 }
 
-/** In-page links scroll with Lenis; the hash targets are the tracks. */
+/** In-page links scroll with Lenis and leave the URL alone (D-204); their targets are the tracks. */
 function initAnchors() {
   document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) =>
     a.addEventListener('click', (e) => {
       const id = a.getAttribute('href')!;
-      if (id === '#main') return; // skip link: focus only
+      if (id === '#main') {
+        // skip link: focus only, no #main in the URL (D-204)
+        e.preventDefault();
+        document.getElementById('main')?.focus({ preventScroll: true });
+        return;
+      }
       const target = id === '#top' ? 0 : document.querySelector<HTMLElement>(id);
       if (target === null) return;
       e.preventDefault();
@@ -181,6 +147,9 @@ function initMenu() {
       window.setTimeout(() => closeBtn.focus(), 60);
     } else {
       lenis?.start();
+      // start() reads the position while the wrapper is still `.lenis-stopped` (overflow: clip, which
+      // reads 0): "Home" was then ignored and the other menu links set off from the top. Read again
+      lenis?.scrollTo(scrollY(), { immediate: true, force: true });
       lastFocus?.focus?.();
     }
   };

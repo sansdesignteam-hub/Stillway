@@ -1,0 +1,13 @@
+mobile 375x667 4x CPU, before:
+{"url":"http://localhost:4341/","mode":"mobile","viewport":"375x667","cpuThrottle":4,"visit":"first","speed":1000,"seconds":56.3,"fps":59.8,"medianFps":59.9,"sections45":"11/11","gaps100":0,"gaps100PerMin":0,"gaps150":0,"worstGapMs":67,"longTasks":0,"longTaskMaxMs":0,"reachedEnd":true,"errors":[]}
+after:
+{"url":"http://localhost:4331/","mode":"mobile","viewport":"375x667","cpuThrottle":4,"visit":"first","speed":1000,"seconds":57,"fps":59.7,"medianFps":59.9,"sections45":"11/11","gaps100":0,"gaps100PerMin":0,"gaps150":0,"worstGapMs":51,"longTasks":0,"longTaskMaxMs":0,"reachedEnd":true,"errors":[]}
+desktop 1440x900, before:
+{"url":"http://localhost:4341/","mode":"desktop","viewport":"1440x900","cpuThrottle":1,"visit":"first","speed":1500,"seconds":51.9,"fps":59.6,"medianFps":59.9,"sections45":"11/11","gaps100":1,"gaps100PerMin":1.2,"gaps150":1,"worstGapMs":417,"longTasks":0,"longTaskMaxMs":0,"reachedEnd":true,"errors":[]}
+after:
+{"url":"http://localhost:4331/","mode":"desktop","viewport":"1440x900","cpuThrottle":1,"visit":"first","speed":1500,"seconds":51.1,"fps":60,"medianFps":59.9,"sections45":"11/11","gaps100":0,"gaps100PerMin":0,"gaps150":0,"worstGapMs":19,"longTasks":0,"longTaskMaxMs":0,"reachedEnd":true,"errors":[]}
+
+programs.mjs 390x746 after:
+{"linkedBeforeScroll":34,"programsFirstDrawnBeforeScroll":26,"linkedDuringScroll":0,"linkedDuringScrollBySection":{},"firstDrawnDuringScroll":0,"firstDrawBySection":{},"firstDrawNames":[],"firstDrawMsMax":0,"firstDrawMsSum":0,"totalLinked":34}
+programs.mjs 1440x900 after:
+{"linkedBeforeScroll":34,"programsFirstDrawnBeforeScroll":27,"linkedDuringScroll":0,"linkedDuringScrollBySection":{},"firstDrawnDuringScroll":0,"firstDrawBySection":{},"firstDrawNames":[],"firstDrawMsMax":0,"firstDrawMsSum":0,"totalLinked":34}
