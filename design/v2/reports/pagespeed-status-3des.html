@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Status Performa Stillway V2</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  :root{
+    --ink:#231F20; --muted:#6B655F; --line:#E4DDD2; --paper:#F9F5EF; --ochre:#B76F20;
+    --good:#0C7A43; --good-bg:#E3F4EA; --mid:#A35A00; --mid-bg:#FDF0DC; --bad:#B42318; --bad-bg:#FBE6E4;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#fff;color:var(--ink);font:10pt/1.5 -apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  h1{font-size:21pt;line-height:1.15;margin:0 0 4pt;letter-spacing:-.3pt}
+  h2{font-size:12.5pt;margin:18pt 0 6pt;padding-bottom:4pt;border-bottom:1px solid var(--line)}
+  h3{font-size:10.5pt;margin:10pt 0 3pt}
+  p{margin:0 0 6pt}
+  .eyebrow{font-size:8pt;letter-spacing:1.2pt;text-transform:uppercase;color:var(--ochre);font-weight:600;margin-bottom:6pt}
+  .meta{color:var(--muted);font-size:9pt}
+  .cover{border-bottom:2px solid var(--ink);padding-bottom:10pt;margin-bottom:4pt}
+  .summary{background:var(--paper);border-left:3px solid var(--ochre);padding:9pt 12pt;margin:12pt 0}
+  .summary ul{margin:4pt 0 0;padding-left:14pt}
+  .summary li{margin-bottom:3pt}
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8pt;margin:10pt 0 4pt}
+  .card{border:1px solid var(--line);border-radius:6pt;padding:8pt 9pt}
+  .card .lbl{font-size:8pt;color:var(--muted)}
+  .card .row{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 5pt;margin-top:2pt;white-space:nowrap}
+  .card .old{font-size:10pt;color:var(--muted);text-decoration:line-through}
+  .card .arr{font-size:10pt;color:var(--muted)}
+  .card .val{font-size:22pt;font-weight:700;line-height:1.1;color:var(--good)}
+  .card .sub{font-size:8pt;color:var(--muted)}
+  table{width:100%;border-collapse:collapse;margin:6pt 0 4pt;font-size:9pt}
+  th,td{padding:5pt 6pt;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{font-size:8pt;text-transform:uppercase;letter-spacing:.5pt;color:var(--muted);font-weight:600;background:var(--paper)}
+  td.n,th.n{text-align:right;white-space:nowrap} th.n{white-space:normal}
+  .b{display:inline-block;white-space:nowrap;min-width:30pt;text-align:center;border-radius:10pt;padding:1pt 6pt;font-weight:600}
+  .g{color:var(--good);background:var(--good-bg)} .m{color:var(--mid);background:var(--mid-bg)} .r{color:var(--bad);background:var(--bad-bg)}
+  .up{color:var(--good);font-weight:600}
+  .note{font-size:8.5pt;color:var(--muted)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12pt}
+  .box{border:1px solid var(--line);border-radius:6pt;padding:8pt 10pt}
+  ol,ul{margin:3pt 0 6pt;padding-left:15pt} li{margin-bottom:2pt}
+  .page-break{break-before:page}
+  .status{display:inline-block;font-size:8pt;font-weight:600;padding:1pt 6pt;border-radius:8pt}
+  .done{background:var(--good-bg);color:var(--good)} .wait{background:#EEE;color:var(--muted)} .opt{background:var(--mid-bg);color:var(--mid)}
+  footer{margin-top:16pt;padding-top:6pt;border-top:1px solid var(--line);font-size:8pt;color:var(--muted)}
+  .keep{break-inside:avoid}
+  code{font-size:8.5pt}
+  td,th{padding:3.5pt 5pt} h2{margin-top:14pt} h2{break-after:avoid} table{break-inside:auto} tr{break-inside:avoid}
+  footer{break-inside:avoid;margin-top:10pt}
+</style>
+</head>
+<body>
+<div class="cover">
+  <div class="eyebrow">Laporan status performa · 3 Desember 2026</div>
+  <h1>Website Stillway V2:<br>Skor lab sudah 96–100, kelancaran di HP masih diukur</h1>
+  <div class="meta">Periode: 27 November – 3 Desember 2026 &nbsp;·&nbsp; Alat: Lighthouse 13.6.0 dan rekaman layar HP dari Sans &nbsp;·&nbsp; Disusun oleh PM 2</div>
+</div>
+
+<div class="summary keep">
+  <strong>Ringkasan</strong>
+  <ul>
+    <li><strong>Skor lab sudah di atas target 90 di production.</strong> Setelah video S06 dirilis (2 Des): mobile <strong>98</strong> dan desktop <strong>100</strong>, Accessibility dan Best Practices 100. Sebelum optimasi (27 Nov): mobile 50, desktop 71.</li>
+    <li><strong>Penyebab beku di HP sudah dibenahi.</strong> Shader ring yang dikompilasi saat scroll turun dari 45 menjadi 0, address bar iPhone kini tetap terlihat (sudah dikonfirmasi di iPhone asli), dan beku terpanjang di iPhone Chrome (1,7 detik) hilang.</li>
+    <li><strong>Kelancaran scroll di HP belum mencapai target.</strong> Rekaman 30 Nov: iPhone Chrome median 28 fps (target 45) dan iPhone Safari 25 fps (target 40). Ada satu masalah yang belum ditangani: transisi S01 → S02 di Safari.</li>
+    <li><strong>Setelah itu ada perubahan besar</strong> (S06 diganti video, 2 Des) yang belum direkam ulang di HP. Rekaman baru di production adalah langkah berikutnya.</li>
+  </ul>
+</div>
+
+<h2>1. Skor Lighthouse di production, dari waktu ke waktu</h2>
+<p class="note">Lighthouse 13.6.0, dijalankan lokal pada production. Angka = median dari beberapa run. Ini emulasi di laptop (HP lambat disimulasikan), bukan HP asli.</p>
+<table class="keep">
+  <tr><th>Tanggal</th><th>Perubahan yang dirilis</th><th class="n">Mobile</th><th class="n">Desktop</th><th>Catatan</th></tr>
+  <tr><td>27 Nov</td><td>Sebelum optimasi</td><td class="n"><span class="b r">50</span></td><td class="n"><span class="b m">71</span></td><td>TBT (waktu halaman tidak merespons) 2,5–4,3 s</td></tr>
+  <tr><td>27 Nov</td><td>Optimasi PageSpeed (D-191)</td><td class="n"><span class="b g">96</span></td><td class="n"><span class="b g">100</span></td><td>LCP 1,7 s, TBT 194 ms</td></tr>
+  <tr><td>30 Nov</td><td>Scroll di wrapper, shader disiapkan lebih dulu, navbar, layout (D-195)</td><td class="n"><span class="b g">96</span></td><td class="n"><span class="b g">100</span></td><td>3 run: 90 / 98 / 96</td></tr>
+  <tr><td>2 Des</td><td>Perbaikan padding, mockup HP S09, glow Safari (D-206)</td><td class="n"><span class="b g">94</span></td><td class="n"><span class="b g">99–100</span></td><td>5 run mobile: 94, 95, 59, 68, 98. Dua run terendah ber-LCP 4,1 s, kemungkinan fluktuasi jaringan atau mesin</td></tr>
+  <tr><td>2 Des</td><td>S06 diganti video yang diputar mengikuti scroll (D-208)</td><td class="n"><span class="b g">98</span></td><td class="n"><span class="b g">100</span></td><td>3 run: 97 / 98 / 99. Video tidak diunduh saat halaman dibuka</td></tr>
+</table>
+<p class="note">Accessibility 100 dan Best Practices 100 di semua pengukuran terakhir. SEO sengaja tidak dikejar (situs dibuat <code>noindex</code>).</p>
+
+<h2 class="page-break">2. Kelancaran scroll di HP asli: rekaman Sans</h2>
+<p class="note">Diukur dari rekaman layar (fps unik saat scroll; "jeda" = layar diam ≥100 ms lalu loncat). fps rekaman lebih rendah dari angka sebenarnya karena perekam ikut memakai tenaga HP, jadi dipakai untuk membandingkan, bukan sebagai angka mutlak. Pembanding: Ayocin dan Oryzo, direkam dengan cara yang sama.</p>
+<table class="keep">
+  <tr><th>Perangkat</th><th>Pengukuran</th><th class="n">Median fps</th><th class="n">Jeda ≥100 ms / menit</th><th class="n">Jeda terlama</th><th>Address bar</th><th>Target</th></tr>
+  <tr><td rowspan="2">iPhone 12 Pro Max · Chrome</td><td>28 Nov (sebelum)</td><td class="n"><span class="b r">21</span></td><td class="n"><span class="b r">43</span></td><td class="n">1.665 ms</td><td>muncul/hilang</td><td rowspan="2">≥45 fps · ≤15/menit · tanpa jeda ≥200 ms</td></tr>
+  <tr><td>30 Nov (setelah D-195)</td><td class="n"><span class="b m">28</span></td><td class="n"><span class="b g">14</span></td><td class="n">333 ms</td><td>tetap ✓</td></tr>
+  <tr><td rowspan="2">iPhone 12 Pro Max · Safari</td><td>28 Nov (sebelum)</td><td class="n"><span class="b r">31</span></td><td class="n"><span class="b m">16</span></td><td class="n">400 ms</td><td>muncul/hilang</td><td rowspan="2">≥40 fps · ≤10/menit · tanpa jeda ≥300 ms</td></tr>
+  <tr><td>30 Nov (setelah D-195)</td><td class="n"><span class="b r">25</span></td><td class="n"><span class="b r">21</span></td><td class="n">292 ms</td><td>tetap ✓</td></tr>
+  <tr><td>iPhone 15 · Chrome</td><td>1 Des (pembanding)</td><td class="n">–</td><td class="n"><span class="b g">4,9</span></td><td class="n">–</td><td>tetap</td><td>perangkat lebih baru, scroll lancar</td></tr>
+  <tr><td>Asus Zenfone 10 · Chrome</td><td>28 Nov (sebelum)</td><td class="n"><span class="b r">37</span></td><td class="n"><span class="b m">4,2</span></td><td class="n">109 ms</td><td>muncul/hilang</td><td>≥50 fps · ≤1/menit · tanpa jeda ≥150 ms</td></tr>
+  <tr><td>MacBook · Chrome desktop</td><td>28 Nov</td><td class="n"><span class="b g">120</span></td><td class="n"><span class="b g">0</span></td><td class="n">28 ms</td><td>–</td><td>kunjungan pertama: jeda 108–176 ms di S06–S08</td></tr>
+</table>
+<div class="two keep">
+  <div class="box">
+    <h3>Pembanding (28–29 Nov)</h3>
+    <ul>
+      <li>Ayocin · Android: 50 fps, 4,9 jeda/menit</li>
+      <li>Oryzo · Android: 51 fps, 1,5 jeda/menit</li>
+      <li>Ayocin · iPhone Chrome: 48,5 fps, 19 jeda/menit</li>
+      <li>Ayocin · iPhone Safari: 41 fps, 24 jeda/menit</li>
+    </ul>
+  </div>
+  <div class="box">
+    <h3>Yang membaik dan yang belum</h3>
+    <ul>
+      <li><span class="up">Membaik:</span> beku S02 (967 ms), S03 (615 ms), dan S09 → S10 (1,7 s) hilang; jeda iPhone Chrome 43 → 14 per menit; kartu S07 di Safari 400 → 67 ms.</li>
+      <li><strong>Belum:</strong> median fps masih di bawah target, dan di Safari transisi S01 → S02 tersendat 14× berturut-turut (100–292 ms).</li>
+    </ul>
+  </div>
+</div>
+
+<h2 class="page-break">3. Apa yang sudah dikerjakan di kode</h2>
+<table class="keep">
+  <tr><th>Kapan</th><th>Perbaikan</th><th>Dampak yang terukur</th></tr>
+  <tr><td>30 Nov · D-195</td><td>Halaman di-scroll di dalam satu wrapper, bukan dokumen, mengikuti cara ayocin.com</td><td>Address bar dan toolbar HP tetap terlihat. <strong>Dikonfirmasi di iPhone asli.</strong></td></tr>
+  <tr><td>30 Nov · D-195</td><td>Semua varian shader ring disiapkan saat idle, dan cahaya yang mati dilewati di shader</td><td>Program shader 122 → 34. <strong>Yang pertama digambar saat scroll 45 → 0</strong> (penyebab beku S02/S03).</td></tr>
+  <tr><td>30 Nov · D-195</td><td>Layar HP S09 dan kartu S07 disiapkan sebelum tampil; layer orbit S04 dihapus (±100 MB di HP layar 3×)</td><td>Pergantian layar S09 tinggal crossfade layer yang siap; kartu S07 tidak lagi loncat di Safari.</td></tr>
+  <tr><td>30 Nov · D-195</td><td>Tekan lama di Safari tidak memblok section; warna toolbar mengikuti section</td><td>Belum diuji ulang di iPhone Safari.</td></tr>
+  <tr><td>1 Des · D-204</td><td>URL tanpa #hash dan teks bisa diseleksi; pengecekan teks tak terlihat tidak jalan saat jari mulai scroll</td><td>Scroll tetap 59,9 fps di emulasi; tanpa beban baru di awal scroll.</td></tr>
+  <tr><td>2 Des · D-206</td><td>Bintik di glow sensor ring (khusus Safari desktop) dihilangkan; mockup HP S09 diperbaiki untuk iPhone</td><td>Glow Safari sama dengan Chrome. Tidak ada beban baru.</td></tr>
+  <tr><td>2 Des · D-208</td><td>S06 diganti video AV1/H.264 yang diputar mengikuti scroll, dimuat saat mendekati S06; ring 3D dan model meja S06 dihapus</td><td>Tidak ada video di awal; 1 file saat mendekati S06 (desktop 938 KB, HP 499 KB). Program shader 34 → 32. Lighthouse mobile 98.</td></tr>
+</table>
+<p class="note">S06 versi 3D lama diarsipkan (tag <code>archive/s06-3d-before-video</code>), jadi bisa dikembalikan dengan cepat jika client meminta.</p>
+
+<h2>4. Status kartu QA performa di Figma</h2>
+<table class="keep">
+  <tr><th>Kartu</th><th>Masalah</th><th>Status</th><th>Keterangan</th></tr>
+  <tr><td>M-11</td><td>Address bar muncul/hilang</td><td><span class="status done">Selesai</span></td><td>Dikonfirmasi di iPhone asli</td></tr>
+  <tr><td>M-21</td><td>Jeda di S02, S06, S07, S09, S11 (3 HP)</td><td><span class="status done">Selesai</span></td><td>Penyebab utama (shader) sudah dibenahi</td></tr>
+  <tr><td>G-19</td><td>Desktop: jeda kunjungan pertama</td><td><span class="status done">Selesai</span></td><td>–</td></tr>
+  <tr><td>M-16</td><td>Android Chrome: address bar dan jeda</td><td><span class="status done">Selesai</span></td><td>Ditandai selesai di Figma; belum ada rekaman Android baru</td></tr>
+  <tr><td>M-18</td><td>iPhone Chrome: sisa kehalusan</td><td><span class="status opt">Need review</span></td><td>Jeda per menit sudah sesuai target; median 28 fps vs target 45; jeda 333 ms di S04 dan S11</td></tr>
+  <tr><td>M-17</td><td>iPhone Safari: patah di S07, S09</td><td><span class="status opt">Need review</span></td><td>S07 dan address bar beres; transisi S01 → S02 tersendat, median 25 fps vs target 40</td></tr>
+  <tr><td>G-21</td><td>Safari desktop: ring S02 diam 508 ms</td><td><span class="status wait">Menunggu</span></td><td>Penyebab kemungkinan sama dengan M-17 (transisi S02)</td></tr>
+  <tr><td>G-20</td><td>Safari desktop: bintik di glow sensor</td><td><span class="status opt">Need review</span></td><td>Diperbaiki; perlu dicek ulang Sans di Safari</td></tr>
+  <tr><td>M-23</td><td>iPhone: mockup HP S09 menutupi teks</td><td><span class="status opt">Need review</span></td><td>Diperbaiki di emulasi; perlu dicek di iPhone asli</td></tr>
+</table>
+
+<h2>5. Yang belum terbukti dan langkah berikutnya</h2>
+<div class="two">
+  <div class="box keep">
+    <h3>Belum bisa dipastikan</h3>
+    <ul>
+      <li>Kelancaran scroll di HP setelah S06 diganti video (belum ada rekaman baru).</li>
+      <li>Apakah Safari iPhone menampilkan frame video saat di-scroll, padahal video belum pernah diputar. Jika gagal, pengunjung melihat gambar diam dengan teks yang berganti.</li>
+      <li>Mode hemat daya, kecepatan decode video maju-mundur di iPhone dan Android menengah, dan tepi bawah video di bawah toolbar Safari.</li>
+      <li>Fluktuasi skor Lighthouse mobile: pada 2 Des dua dari lima run di bawah 70. Medianya tetap di atas 90, tapi jaringan atau mesin bisa mengubah hasil.</li>
+    </ul>
+  </div>
+  <div class="box keep">
+    <h3>Langkah berikutnya</h3>
+    <ol>
+      <li><strong>Sans merekam ulang di production:</strong> iPhone Safari dan Chrome, Android Zenfone, dan Safari desktop, dengan cara yang sama seperti 28 Nov.</li>
+      <li>PM mengukur fps dan jeda per section, lalu membandingkannya dengan target dan pembanding.</li>
+      <li>Jika transisi S01 → S02 di Safari masih tersendat: Developer (Fable) menyelidikinya dengan Safari Web Inspector (G-21 dan M-17).</li>
+      <li>Jika fps masih di bawah target: batasi resolusi kanvas 3D di iPhone ke 2× (opsi dari kartu M-17/M-18; perlu persetujuan karena memengaruhi ketajaman).</li>
+      <li>Kartu Figma diubah ke Selesai setelah target tercapai.</li>
+    </ol>
+  </div>
+</div>
+
+<footer>Sumber: <code>context/decisions.md</code> (D-191 sampai D-209), laporan <code>design/v2/reports/d195</code>, <code>d206</code>, <code>d208</code>, kartu QA Figma M-11 sampai M-23 dan G-19 sampai G-21, serta rekaman HP Sans (28 Nov – 1 Des). Semua skor Lighthouse dijalankan lokal dengan Lighthouse 13.6.0.</footer>
+</body></html>
