@@ -1,14 +1,13 @@
-# Smart Ring — konteks strategi dan konten
+# Stillway (Smart Ring): design exploration Sans Brothers
 
-Design exploration e-commerce untuk portofolio Sans Brothers. Brand Stillway, konsep, paket, dan fokus Home/landing page disetujui. Strategy Director menangani strategi dan copywriting; Visual Director menangani visual, storytelling visual, konsep/style, dan image generation. Perangkat dan interaksi masih terbuka.
+Design exploration landing page e-commerce smart ring untuk portofolio Sans Brothers, bukan produk atau klien nyata. Website V2 live di https://stillway-two.vercel.app/ (`web-v2/`); V1 (`web/`) dibekukan.
 
 Mulai dari [AGENTS.md](AGENTS.md), lalu baca:
 
-1. [Keputusan yang disetujui](context/decisions.md)
-2. [Brief proyek](context/brief.md)
-3. [Telaah kompetitor dan sumber](context/references.md)
-4. [Handoff untuk agent Figma](context/figma-handoff.md)
+1. [Brief dan status proyek](context/brief.md)
+2. [Keputusan yang berlaku](context/decisions.md), dengan teks asli lengkap di [arsip](context/archive/decisions-D001-D209.md)
+3. [Log rilis](context/releases.md)
+4. [Pertanyaan terbuka](context/open-questions.md)
+5. [Copy V2](context/home-copy-v2.md) dan [arah visual V2](context/Visual%20Directions%20V2/)
 
-[CLAUDE.md](CLAUDE.md) mengarahkan Claude Code ke sumber konteks yang sama. Semua informasi produk bersifat ilustratif; belum ada desain, file Figma, website, pengujian pengguna, atau hasil bisnis yang dihasilkan dalam tahap brief ini.
-
-[Struktur pesan dan copy Home](context/home-copy.md) berisi usulan yang masih menunggu persetujuan.
+[CLAUDE.md](CLAUDE.md) mengarahkan Claude Code ke sumber konteks yang sama. Cek konteks dengan `scripts/context-lint.sh .`. Semua informasi produk bersifat ilustratif; belum ada pengujian pengguna atau hasil bisnis.
